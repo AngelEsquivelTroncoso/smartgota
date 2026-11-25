@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1210" />
     <title>SmartGota — Calcula tu consumo de agua</title>
-    <link rel="stylesheet" href="styles.css?v=69" />
+    <link rel="stylesheet" href="styles.css?v=70" />
   </head>
   <body>
     <!-- Sprite de iconos: una sola familia outline, trazo 1.75, 24×24.
@@ -448,11 +448,20 @@
                 <div class="sim__banda-fila">
                   <div class="sim__seg">
                     <span class="sim__etiqueta" id="sim-suministro-titulo">Suministro</span>
-                    <label class="sim__switch">
-                      <input type="checkbox" id="sim-cortes-activo" checked />
-                      <span>Cortes de agua</span>
-                    </label>
-                    <small class="sim__cortes-nota" id="sim-cortes-nota">Cortes variables</small>
+                    <div class="sim__interruptores">
+                      <label class="sim__switch">
+                        <input type="checkbox" id="sim-entrada-activo" checked />
+                        <span>Entrada de agua</span>
+                      </label>
+                      <small class="sim__entrada-nota" id="sim-entrada-nota">
+                        La llave de paso de la casa. Cerrada, la red no llena el tinaco.
+                      </small>
+                      <label class="sim__switch">
+                        <input type="checkbox" id="sim-cortes-activo" checked />
+                        <span>Cortes de agua</span>
+                      </label>
+                      <small class="sim__cortes-nota" id="sim-cortes-nota">Cortes variables</small>
+                    </div>
                   </div>
 
                   <div class="sim__seg">
@@ -769,6 +778,12 @@
               uso y se recupera de madrugada.
             </p>
             <p>
+              La llave de paso es tuya: si la cierras, no entra agua aunque la red tenga presión, el
+              vaso se pinta ámbar con la píldora “Llave cerrada” y la casa vive de la reserva. El
+              corte, en cambio, es de la red y se sortea solo. Mientras la llave está cerrada,
+              “Cortes de agua” queda deshabilitado: no hay agua que cortar.
+            </p>
+            <p>
               Los cortes cambian cada semana: puede no haber ninguno, o haber hasta tres, de 2 a 12
               horas. De vez en cuando toca uno grave, de más de un día, que se lleva la madrugada.
               Mientras dura, el tinaco se pinta ámbar y pasa a ser la reserva de la casa.
@@ -806,8 +821,8 @@
       defer
       onerror="window.__cdnError('jspdf')"
     ></script>
-    <script src="dominio.js?v=69" defer></script>
-    <script src="app.js?v=69" defer></script>
+    <script src="dominio.js?v=70" defer></script>
+    <script src="app.js?v=70" defer></script>
 
     <div
       class="modal"

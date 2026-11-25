@@ -177,6 +177,7 @@ const Estado = new Proxy(
     simCorriendo: false,
     simVelocidad: 3600,
     simCortesActivo: true,
+    simEntradaActivo: true,
     simSemillaCortes: 7314,
     simConsumoAcumulado: 0,
     simCasoFuga: 4821,
@@ -210,6 +211,7 @@ function guardarEstado() {
         simCorriendo: Estado.simCorriendo,
         simVelocidad: Estado.simVelocidad,
         simCortesActivo: Estado.simCortesActivo,
+        simEntradaActivo: Estado.simEntradaActivo,
         simSemillaCortes: Estado.simSemillaCortes,
         simConsumoAcumulado: Estado.simConsumoAcumulado,
         simCasoFuga: Estado.simCasoFuga,
@@ -290,6 +292,8 @@ function cargarEstado() {
         ? Number(g.simVelocidad)
         : 3600;
       Estado.simCortesActivo = g.simCortesActivo !== false;
+      // `!== false` para que un v3 anterior a la llave arranque con ella abierta.
+      Estado.simEntradaActivo = g.simEntradaActivo !== false;
       Estado.simSemillaCortes =
         Number.isFinite(Number(g.simSemillaCortes)) && Number(g.simSemillaCortes) > 0
           ? Math.floor(Number(g.simSemillaCortes))
@@ -361,6 +365,7 @@ function cargarEstado() {
       Estado.simCorriendo = false;
       Estado.simVelocidad = 3600;
       Estado.simCortesActivo = true;
+      Estado.simEntradaActivo = true;
       Estado.simSemillaCortes = 7314;
       Estado.simConsumoAcumulado = 0;
       Estado.simCasoFuga = 4821;
@@ -1613,6 +1618,15 @@ function hayCorte(horaAbs = Sim.tiempo / 3600) {
   return Boolean(Sim.cortesActivo) && enCorte(horaAbs, Sim.semillaCortes);
 }
 
+// Una sola causa por vez: la llave está aguas arriba de la red. Si está
+// cerrada, un corte no se anuncia porque no hay agua que cortar.
+function estadoSuministro(horaAbs = Sim.tiempo / 3600) {
+  if (!Sim.entradaActivo) {
+    return 'llave';
+  }
+  return hayCorte(horaAbs) ? 'corte' : 'red';
+}
+
 // La noche no llena siempre igual: cada madrugada tiene su meta y la red se
 // cierra al alcanzarla. Sin eso el tinaco volvía a tope cada noche y el 20 %
 // era inalcanzable (un día de consumo no vacía el vaso).
@@ -1623,6 +1637,11 @@ function metaDeLaNoche(horaAbs = Sim.tiempo / 3600) {
 // `horaAbs` son horas absolutas de simulación (con fracción): el día sale de
 // dividir entre 24, no del reloj de la pared.
 function entradaRedLps(horaAbs = Sim.tiempo / 3600, humanoDia = demandaBaseDia()) {
+  // La llave de paso de la casa manda sobre todo lo demás: cerrada, la red no
+  // entrega una gota aunque tenga presión y no haya corte.
+  if (!Sim.entradaActivo) {
+    return 0;
+  }
   if (hayCorte(horaAbs)) {
     return 0;
   }
@@ -1639,6 +1658,7 @@ const Sim = {
   corriendo: Estado.simCorriendo,
   velocidad: Estado.simVelocidad,
   cortesActivo: Estado.simCortesActivo !== false,
+  entradaActivo: Estado.simEntradaActivo !== false,
   semillaCortes: Math.max(1, Math.floor(Number(Estado.simSemillaCortes) || 7314)),
   consumoAcumulado: Math.max(0, Number(Estado.simConsumoAcumulado) || 0),
   casoFuga: 4821,
@@ -1652,7 +1672,7 @@ const Sim = {
   bitacora: [],
   bitacoraSucia: false,
   bitacoraAbierta: false,
-  logPrev: { red: null, vacio: null, pico: null, ahorro: null },
+  logPrev: { entrada: null, red: null, vacio: null, pico: null, ahorro: null },
   ahorroActivo: false,
   nivel: Estado.simNivel !== null ? Estado.simNivel : null,
   tiempo: Estado.simTiempo,
@@ -1708,7 +1728,9 @@ function etiquetaSuministro(horaAbs = Sim.tiempo / 3600) {
   const h = horaAbs % 24;
   let base;
   const corte = corteActivo(horaAbs);
-  if (corte) {
+  if (!Sim.entradaActivo) {
+    base = 'Llave cerrada · sin entrada';
+  } else if (corte) {
     const fin = corte.hasta % 24;
     const sufijo = corte.hasta >= 24 ? 'mañana ' : '';
     base = 'Corte de agua · hasta ' + sufijo + 'las ' + String(fin).padStart(2, '0') + ':00';
@@ -1756,7 +1778,8 @@ function mensajeSim(estado) {
       nivel: 'aviso',
       titulo: 'No entra agua',
       texto:
-        'Corte de agua en la red. El tinaco es la reserva: quedan ' +
+        (Sim.entradaActivo ? 'Corte de agua en la red.' : 'La llave de paso está cerrada.') +
+        ' El tinaco es la reserva: quedan ' +
         litrosTexto(Math.max(0, Sim.nivel || 0)) +
         ' (≈ ' +
         plural(reservaHoras(), 'hora', 'horas') +
@@ -1771,10 +1794,20 @@ function mensajeSim(estado) {
   return mensajes[estado] || null;
 }
 
+// El enclavamiento vive en la presentación, no en el modelo: con la llave
+// cerrada `Sim.cortesActivo` conserva su valor y vuelve solo al abrirla.
 function renderCortes() {
   const toggle = $('sim-cortes-activo');
+  if (!toggle) return;
+  const llave = Boolean(Sim.entradaActivo);
+  toggle.checked = Boolean(Sim.cortesActivo) && llave;
+  toggle.disabled = !llave;
+}
+
+function renderEntradaToggle() {
+  const toggle = $('sim-entrada-activo');
   if (toggle) {
-    toggle.checked = Boolean(Sim.cortesActivo);
+    toggle.checked = Boolean(Sim.entradaActivo);
   }
 }
 
@@ -1782,6 +1815,9 @@ function renderCortes() {
 // semana, así que la frase que sirve hoy no sirve el jueves. Se calcula desde la
 // semilla y se reescribe solo cuando cambia la hora simulada.
 function notaCortes(horaAbs = Sim.tiempo / 3600) {
+  if (!Sim.entradaActivo) {
+    return 'Entrada cerrada · cortes en pausa';
+  }
   if (!Sim.cortesActivo) {
     return 'Cortes desactivados';
   }
@@ -1899,6 +1935,12 @@ function renderFugasSim() {
 }
 
 function cambiarCortes(activo) {
+  // Un `change` no debería llegar con el control deshabilitado, pero la guarda
+  // evita que un clic programático sortee una semilla con la llave cerrada.
+  if (!Sim.entradaActivo) {
+    renderCortes();
+    return;
+  }
   Sim.cortesActivo = Boolean(activo);
   Estado.simCortesActivo = Sim.cortesActivo;
   // Encender vuelve a sortear: la sorpresa tiene que ser de esta corrida, no
@@ -1907,6 +1949,17 @@ function cambiarCortes(activo) {
     Sim.semillaCortes = semillaCortesAleatoria();
     Estado.simSemillaCortes = Sim.semillaCortes;
   }
+  renderCortes();
+  renderNotaCortes(true);
+  simRender();
+}
+
+// Abrir o cerrar la llave no reinicia nada: no sortea semilla, no toca el
+// tiempo ni las fugas. Solo cambia lo que la red entrega y lo que se ve.
+function cambiarEntrada(activo) {
+  Sim.entradaActivo = Boolean(activo);
+  Estado.simEntradaActivo = Sim.entradaActivo;
+  renderEntradaToggle();
   renderCortes();
   renderNotaCortes(true);
   simRender();
@@ -1958,6 +2011,7 @@ function registrarEvento(texto, tono) {
 
 function detectarEventos() {
   const prev = Sim.logPrev;
+  const entrada = Boolean(Sim.entradaActivo);
   const red = !hayCorte();
   // Histéresis: el tinaco se declara vacío en 0 y sólo "recuperado" al pasar
   // el umbral de ahorro. Sin esa banda muerta, un temblor de un litro en el
@@ -1973,7 +2027,15 @@ function detectarEventos() {
   const pico = esHoraPico(horaActualSim());
   const ahorro = Boolean(Sim.ahorroActivo);
 
-  if (prev.red !== null && red !== prev.red) {
+  // La llave y la red son dos causas distintas. El `else if` evita dos eventos
+  // en el mismo fotograma y solo se anuncia la red si la llave deja pasar agua;
+  // `prev.red` se sigue actualizando, así al abrir la llave no se vomita atraso.
+  if (prev.entrada !== null && entrada !== prev.entrada) {
+    registrarEvento(
+      entrada ? 'Se abre la entrada de agua' : 'Se cierra la entrada de agua',
+      entrada ? 'agua' : 'alerta'
+    );
+  } else if (entrada && prev.red !== null && red !== prev.red) {
     registrarEvento(
       red ? 'Llega agua de la red' : 'Se corta el suministro',
       red ? 'agua' : 'alerta'
@@ -1997,6 +2059,7 @@ function detectarEventos() {
     );
   }
 
+  prev.entrada = entrada;
   prev.red = red;
   prev.vacio = vacio;
   prev.pico = pico;
@@ -2034,7 +2097,7 @@ function renderBitacora() {
 }
 
 function renderEntradaSuministro() {
-  const entrando = Sim.corriendo && !hayCorte();
+  const entrando = Sim.corriendo && !hayCorte() && Sim.entradaActivo;
   const titulo = $('sim-suministro-titulo');
   if (titulo) {
     titulo.textContent = entrando ? 'Suministro · entrando' : 'Suministro';
@@ -2296,11 +2359,16 @@ function simRender() {
   const fuente = !entrando ? 'ninguna' : enMadrugada(horaActualSim()) ? 'madrugada' : 'red';
   tanqueEl.dataset.entrada = fuente;
   // "Sin entrada" es falta de suministro, no "este instante no entra agua": con
-  // el tinaco lleno el agua no entra y eso no es una anomalía. Con un corte el
-  // tinaco se pinta ámbar aunque esté lleno y la simulación esté en pausa.
-  const sinEntrada = Boolean(hayCorte());
+  // el tinaco lleno el agua no entra y eso no es una anomalía. La llave cerrada
+  // y un corte pintan igual el vaso (el hecho físico es el mismo), pero la
+  // píldora tiene que decir cuál de las dos es: sin llave no hubo corte.
+  const causa = estadoSuministro();
+  const sinEntrada = causa !== 'red';
   tanqueEl.classList.toggle('sin-entrada', sinEntrada);
-  $('sim-pildora-entrada').hidden = !sinEntrada;
+  tanqueEl.dataset.falta = sinEntrada ? causa : '';
+  const pildora = $('sim-pildora-entrada');
+  pildora.hidden = !sinEntrada;
+  pildora.textContent = causa === 'llave' ? 'Llave cerrada' : 'Corte de agua';
 
   $('sim-m-nivel').textContent = litrosTexto(Sim.nivel);
   $('sim-m-consumo').textContent = lmin(f.consumo);
@@ -2325,8 +2393,9 @@ function simRender() {
   renderEntradaSuministro();
   renderNotaCortes();
 
-  if (estado !== Sim.estado) {
+  if (estado !== Sim.estado || causa !== Sim.causa) {
     Sim.estado = estado;
+    Sim.causa = causa;
     const m = mensajeSim(estado);
     const alerta = $('sim-alerta');
     alerta.hidden = !m;
@@ -2394,6 +2463,7 @@ function simIniciar() {
   Estado.simCorriendo = true;
   Sim.ultimo = performance.now();
   Sim.logPrev = {
+    entrada: Boolean(Sim.entradaActivo),
     red: !hayCorte(),
     vacio: Sim.nivel !== null && Sim.nivel <= 0,
     pico: esHoraPico(horaActualSim()),
@@ -2429,6 +2499,8 @@ function simReiniciar() {
   Sim.estado = null;
   Sim.velocidad = Estado.simVelocidad;
   Sim.cortesActivo = Estado.simCortesActivo !== false;
+  // La llave es una preferencia, no un dato de la corrida: se conserva.
+  Sim.entradaActivo = Estado.simEntradaActivo !== false;
   if (Sim.cortesActivo) {
     Sim.semillaCortes = semillaCortesAleatoria();
     Estado.simSemillaCortes = Sim.semillaCortes;
@@ -2444,10 +2516,11 @@ function simReiniciar() {
   if (panelBitacora) {
     panelBitacora.open = false;
   }
-  Sim.logPrev = { red: null, vacio: null, pico: null, ahorro: null };
+  Sim.logPrev = { entrada: null, red: null, vacio: null, pico: null, ahorro: null };
   limpiarFugasReveladas();
   aplicarCasoFuga(Sim.fugasActivo ? casoFugaAleatorio() : Sim.casoFuga);
   $('sim-vel').value = String(Sim.velocidad);
+  renderEntradaToggle();
   renderCortes();
   renderNotaCortes(true);
   simRender();
@@ -2566,6 +2639,7 @@ $('sim-vel').addEventListener('change', (e) => {
   Estado.simVelocidad = Sim.velocidad;
 });
 $('sim-cortes-activo').addEventListener('change', (e) => cambiarCortes(e.target.checked));
+$('sim-entrada-activo').addEventListener('change', (e) => cambiarEntrada(e.target.checked));
 
 // Hay una sola nota en la banda: los dos botones "?" escriben en el mismo
 // nodo (aria-controls="sim-nota"), así que nunca pueden quedar las dos
@@ -2667,6 +2741,7 @@ function persistirSimulacion() {
   Estado.simTiempo = Sim.tiempo;
   Estado.simCorriendo = Sim.corriendo;
   Estado.simCortesActivo = Sim.cortesActivo;
+  Estado.simEntradaActivo = Sim.entradaActivo;
   Estado.simSemillaCortes = Sim.semillaCortes;
   Estado.simConsumoAcumulado = Sim.consumoAcumulado;
   Estado.simCasoFuga = Sim.casoFuga;
@@ -2688,6 +2763,7 @@ document.addEventListener('visibilitychange', () => {
 function sincronizarSimDesdeEstado() {
   Sim.velocidad = Estado.simVelocidad;
   Sim.cortesActivo = Estado.simCortesActivo !== false;
+  Sim.entradaActivo = Estado.simEntradaActivo !== false;
   Sim.semillaCortes = Math.max(1, Math.floor(Number(Estado.simSemillaCortes) || 7314));
   Sim.consumoAcumulado = Math.max(0, Number(Estado.simConsumoAcumulado) || 0);
   Sim.casoFuga = normalizarCasoFuga(Estado.simCasoFuga);
@@ -2708,9 +2784,11 @@ function sincronizarSimDesdeEstado() {
     Estado.simNivel !== null ? Math.min(Estado.simNivel, Estado.capacidad) : Estado.capacidad;
   Sim.tiempo = Estado.simTiempo || 0;
   Sim.estado = null;
+  Sim.causa = null;
   Sim.estadoSensores = null;
   Sim.ultimoSensores = 0;
   $('sim-vel').value = String(Sim.velocidad);
+  renderEntradaToggle();
   renderCortes();
   renderNotaCortes(true);
   renderFugasSim();

@@ -1576,13 +1576,42 @@ input:focus {
   text-transform: uppercase;
 }
 
-.sim__cortes-nota {
+.sim__cortes-nota,
+.sim__entrada-nota {
   display: block;
   margin-top: 8px;
   color: var(--tenue);
   font-size: var(--t-micro);
   font-weight: 500;
   line-height: 1.35;
+}
+
+/* La llave de la casa y el escenario de cortes son cosas distintas y van
+   apilados: sin el hairline se leían como el mismo control repetido. */
+.sim__interruptores {
+  display: grid;
+  gap: 4px;
+}
+
+.sim__interruptores > .sim__switch {
+  justify-self: start;
+}
+
+.sim__interruptores > .sim__entrada-nota + .sim__switch {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--borde);
+}
+
+/* Con la llave cerrada los cortes no tienen agua que cortar: el control queda
+   bloqueado. El `:has` es solo adorno; deshabilitado sigue funcionando. */
+.sim__switch:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sim__switch input:disabled {
+  cursor: not-allowed;
 }
 
 .sim__franja {
