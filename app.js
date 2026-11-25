@@ -2332,13 +2332,16 @@ function simRender() {
     neto = f.neto * 60;
 
   // El suministro manda en la lectura: con la red cortada el aviso útil es
-  // "no entra agua", no "no hay consumo".
+  // "no entra agua", no "no hay consumo". Se decide por la causa y no por el
+  // caudal del instante: `f.red` también vale 0 cuando la meta de la madrugada
+  // ya se cumplió o el tinaco está lleno, y eso no es una anomalía.
+  const causa = estadoSuministro();
   const estado =
     Sim.nivel <= 0
       ? 'vacio'
       : Sim.nivel <= limite
         ? 'critico'
-        : f.red <= 0
+        : causa !== 'red'
           ? 'sinentrada'
           : f.totalDia === 0
             ? 'sinconsumo'
@@ -2362,7 +2365,6 @@ function simRender() {
   // el tinaco lleno el agua no entra y eso no es una anomalía. La llave cerrada
   // y un corte pintan igual el vaso (el hecho físico es el mismo), pero la
   // píldora tiene que decir cuál de las dos es: sin llave no hubo corte.
-  const causa = estadoSuministro();
   const sinEntrada = causa !== 'red';
   tanqueEl.classList.toggle('sin-entrada', sinEntrada);
   tanqueEl.dataset.falta = sinEntrada ? causa : '';
