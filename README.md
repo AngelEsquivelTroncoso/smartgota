@@ -12,6 +12,8 @@ Es un proyecto web estático: `index.html` + `styles.css` + `dominio.js` + `app.
 
 Internet solo es necesario para el gráfico (Chart.js) y la exportación PDF (jsPDF), que se cargan desde CDN. El resto funciona sin conexión.
 
+Para instalar el proyecto en otra computadora (o pasárselo a un compañero), la guía paso a paso está en [`GUIA-EQUIPO.md`](GUIA-EQUIPO.md).
+
 ## Qué puedes hacer
 
 - Crear una vivienda inicial eligiendo el tamaño (Compacta, Estándar o Amplia): la casa nace con personas y capacidad del tinaco ya preconfiguradas y fijas (no se editan).
@@ -31,21 +33,22 @@ Reúne el resumen, el constructor y el diagnóstico:
 - **Resumen:** consumo diario (con su equivalente mensual) y pérdida por fugas. Personas y capacidad del tinaco se muestran fijas, definidas por el tipo de vivienda.
 - **Constructor:** catálogo informativo de dispositivos agrupado en **Baño**, **Cocina y lavandería** y **Casa y exterior**, y el plano inmutable con pisos, habitaciones y dispositivos; el color de cada habitación indica su consumo.
 - **Diagnóstico:** vista única, sin pestañas: mayor consumo, porcentaje del tinaco, consumo mensual, y la dona de consumo por tipo de dispositivo con su lista del mismo color (la dona no lleva leyenda aparte).
-- **Acciones:** el menú “Más” permite exportar PDF, descargar el gráfico PNG y reiniciar la casa.
+- **Acciones:** al pie del diagnóstico, dos botones visibles exportan el **Reporte PDF** y descargan el **Gráfico PNG**. Para empezar de cero (o cambiar de tamaño de vivienda) está **Cambiar vivienda**, el botón con borde de la banda de resumen.
+- **En vivo:** con la simulación corriendo, las cifras, el plano, la dona y las barras muestran lo consumido **hoy** desde las 00:00 simuladas, no el estimado diario. Reiniciar la simulación devuelve el estimado.
 
 La recomendación principal aparece plegada para no saturar la pantalla. El botón **Simular el día** cambia a la vista del simulador.
 
 ### Simulador
 
-- **Suministro:** `Normal` (presión baja casi todo el día), `Tandeo` (agua solo de 06–10 h y 18–22 h) o `Corte` (sin entrada). Suministro, bomba y fugas viven en una sola banda de control, con el estado del agua al pie.
-- **Bomba del tinaco:** un interruptor. Encendida, arranca sola al 20 % y se detiene al llenar; toma 15 L/min de la red. Apagada, el tinaco solo recibe la presión del suministro. El botón “?” explica el ciclo.
+- **Suministro:** un solo régimen. De madrugada la red entra a 6 L/min hasta llenar el tinaco a la meta de esa noche (entre 68 % y 100 %, y a veces no hay agua); el resto del día entrega el 70 % de la demanda diaria, así que el nivel baja con el uso y se recupera por la noche.
+- **Dos interruptores, no modos:** **Entrada de agua** es la llave de paso (cerrada, no entra nada) y **Cortes de agua** sortea cortes deterministas por semana, incluidos los graves de más de un día. El estado del agua se lee al pie de la banda, y la nota del interruptor anuncia cuándo es el próximo corte.
 - **Tanque:** vaso con marcas de nivel cada 25 % y la línea del 20 %, con las tres cifras (nivel, consumo y entrada) pegadas debajo. La simulación se puede iniciar, pausar, reiniciar o finalizar.
 - **Ahorro con el tinaco bajo:** con el nivel al 20 % o menos los aparatos consumen la mitad (vuelve a la normalidad al superar el 25 %). Las fugas no se reducen: una fuga sigue perdiendo su caudal completo. La alerta y la bitácora explican el cambio.
 - **Velocidad:** de 1× a 21600× para recorrer el día simulado.
 - **Fugas sorpresa:** un interruptor en el simulador esconde una o dos fugas en aparatos al azar; el botón “?” explica cómo funciona y apagarlo deja una corrida limpia.
 - **Hallazgo:** la primera anomalía abre los sensores y marca el aparato en el plano; el resumen de sesión lista la fuga, lo perdido y un botón para verla.
 - **Sensores:** fila por habitación con flujo normal, hora pico, fuga, sin suministro o sin consumo.
-- **Tanque vacío:** si no hay entrada de agua, la simulación se pausa. Puedes activar la bomba (si hay suministro) o seguir sin agua para observar el corte.
+- **Tanque vacío:** la simulación **no** se pausa. Con el tinaco seco la casa consume solo lo que la red alcanza a entregar y los sensores siguen sumando ese consumo; el tiempo sigue corriendo.
 - **Resumen de sesión:** se abre con **Finalizar** y usa el consumo acumulado, no solo la diferencia de nivel del tanque.
 
 ## Onboarding y plantillas
@@ -59,7 +62,7 @@ La casa inicial se genera con una plantilla. El tamaño define tanto la vivienda
 
 Cada habitación guarda su tipo (recámara, baño, cocina, sala, comedor, lavandería, patio, estudio) y su rol (principal, secundario o medio en los baños). El nombre es solo una etiqueta: el cálculo del consumo depende del tipo y del rol, no de cómo se llame la habitación.
 
-La capacidad del tinaco es fija por vivienda: Compacta 450 L, Estándar 750 L, Amplia 1100 L. El consumo mensual estimado usa 30 días por defecto.
+La capacidad del tinaco es fija por vivienda: Compacta 300 L, Estándar 750 L, Amplia 1100 L. El consumo mensual estimado usa 30 días por defecto.
 
 ## Persistencia
 
@@ -70,7 +73,7 @@ smartgota:estado:v3
 ```
 
 - Los cambios se guardan automáticamente.
-- La simulación guarda nivel, tiempo, consumo acumulado y estado de bomba al ocultar o cerrar la pestaña.
+- La simulación guarda nivel, tiempo, consumo del día, la llave de paso, el escenario de cortes con su semilla y el caso de fuga al ocultar o cerrar la pestaña.
 - Si no hay un `v3` válido, se abre el onboarding; los datos de `v1` o `v2` no se migran.
 - Un `v3` anterior con perfil de vivienda (`basica`, `familiar` o `amplia`) se normaliza al tamaño equivalente (`bajo`, `medio` o `alto`); al cargar, todos los dispositivos sincronizan su uso y frecuencia con los promedios del tamaño y los contextos de la habitación.
 - Para reiniciar de forma soportada, usa **Cambiar vivienda**. Borrar la clave con la pestaña abierta puede no ser suficiente: la simulación se vuelve a guardar al recargar o cerrar.
@@ -107,11 +110,11 @@ Si un cambio de CSS o JavaScript no se ve en el navegador, actualiza el parámet
 ## Verificación manual
 
 - Completar el onboarding y comprobar que se crea la casa inicial.
-- Verificar que personas y tinaco aparecen fijos según el tamaño elegido (2/4/5 personas · 450/750/1100 L) y que no hay inputs editables ni indicador de recibo.
+- Verificar que personas y tinaco aparecen fijos según el tamaño elegido (2/4/5 personas · 300/750/1100 L) y que no hay inputs editables ni indicador de recibo.
 - Revisar el diagnóstico: dona y lista de consumo por tipo de dispositivo, sin pestañas.
 - Revisar el catálogo de dispositivos (icono, flujo base y descripción) y comprobar que un clic sobre un aparato del plano no abre ficha ni selector: solo se lee su cifra.
-- Revisar el menú **Más** con teclado y ratón, y la guía de uso con Escape.
-- Probar los modos de suministro, el interruptor de la bomba y el tanque vacío.
+- Revisar los botones **Reporte PDF** y **Gráfico PNG** con teclado y ratón, y la guía de uso con Escape.
+- Probar la llave de paso, el escenario de cortes y el tinaco seco (la simulación no se pausa).
 - Comprobar que la suma de los sensores por habitación coincide con el consumo real dentro del redondeo. Cada fila muestra el estado en una píldora corta (`Normal`, `Pico`, `Anómalo`) y el número usa el mismo formato que el resto (`1,133 L`).
 - Bajar el tinaco al 20 % o menos y comprobar que el consumo se reduce a la mitad, que la alerta lo explica y que la bitácora anota el cambio una sola vez; al recuperar el 25 % vuelve el consumo normal. Las fugas y el agua perdida no cambian.
 - Recargar la página y confirmar que se conserva la casa y la simulación.
