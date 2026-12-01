@@ -1,0 +1,32 @@
+@startuml 01b-detalle-simulacion
+title Detalle de "Simular un día"
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 12
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam usecase {
+  BackgroundColor #F4F9F7
+  BorderColor #2F6F5E
+}
+left to right direction
+
+actor "Persona que vive\nen la casa" as U
+
+rectangle "El día simulado" {
+  ' Dentro de esta meta viven iniciar, pausar, reanudar, cambiar la velocidad
+  ' y reiniciar: cinco controles, un solo objetivo de la persona.
+  usecase "Continuar el día\na mi ritmo" as S1
+  usecase "Enterarme de lo que\npasa en cada habitación" as S2
+  usecase "Cerrar la sesión\ny llevarme el resumen" as S3
+}
+
+U --> S1
+U --> S2
+U --> S3
+
+' Los caudales solo existen con el día corriendo: verlos incluye continuarlo.
+S2 ..> S1 : <<include>>
+' Cerrar es opcional y al final: extiende a la meta base, que es S1.
+S3 ..> S1 : <<extend>>
+@enduml

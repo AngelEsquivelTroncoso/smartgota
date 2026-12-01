@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="322px" preserveAspectRatio="none" style="width:757px;height:322px;" version="1.1" viewBox="0 0 757 322" width="757px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="151" x="306.5" y="11.7589">Estados del agua en el tinaco</text><rect fill="#FEFECE" height="50" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="83" x="238.63" y="91.9819"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="238.63" x2="321.63" y1="116.9638" y2="116.9638"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="63" x="248.63" y="108.7408">Con reserva</text><rect fill="#FEFECE" height="50" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="93" x="57.63" y="176.9819"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="57.63" x2="150.63" y1="216.9457" y2="216.9457"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="55" x="76.63" y="193.7408">Nivel bajo:</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="73" x="67.63" y="208.7227">la casa ahorra</text><rect fill="#FEFECE" height="50" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="92" x="210.13" y="261.9819"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="210.13" x2="302.13" y1="286.9638" y2="286.9638"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="72" x="220.13" y="278.7408">Sin agua (0 %)</text><ellipse cx="280.13" cy="32.9819" fill="#000000" rx="10" ry="10" style="stroke: none; stroke-width: 1.0;"/><!--MD5=[6dd8f1ce56bf15aa9149dd8efb156955]
+link *start to Normal--><path d="M280.13,43.0719 C280.13,53.5619 280.13,71.3419 280.13,86.7219 " fill="none" id="*start-&gt;Normal" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="280.13,91.8319,284.13,82.8319,280.13,86.8319,276.13,82.8319,280.13,91.8319" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="201" x="281.13" y="64.6719">se crea la casa o se reinicia la simulación</text><text fill="#000000" font-family="sans-serif" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="115" x="324.13" y="78.2919">(el tinaco arranca lleno)</text><!--MD5=[b36cc93d65206a04740e1084582270d9]
+link Normal to Ahorro--><path d="M238.37,120.2719 C166.56,124.6319 25.89,135.2319 11.13,151.9819 C-5.53,170.8719 22.81,183.6419 52.46,191.3919 " fill="none" id="Normal-&gt;Ahorro" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="57.61,192.6819,49.8531,186.6131,52.7601,191.4658,47.9074,194.3729,57.61,192.6819" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="176" x="12.13" y="163.6719">el nivel baja al 20 % de la capacidad</text><!--MD5=[0b5cc340a1467c50ff87199d92abf659]
+link Ahorro to Normal--><path d="M150.7,185.0919 C162.96,180.0619 175.88,173.9619 187.13,166.9819 C195.69,161.6619 195.65,157.4319 204.13,151.9819 C213.3,146.0819 223.66,140.7019 233.72,136.0519 " fill="none" id="Ahorro-&gt;Normal" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="238.32,133.9719,228.4715,134.0546,233.7682,136.0409,231.7819,141.3376,238.32,133.9719" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="146" x="205.13" y="163.6719">el nivel vuelve a pasar el 25 %</text><!--MD5=[c6b84f0a551bf1df94cea215a1265862]
+link Ahorro to Vacio--><path d="M64.47,227.0419 C56.34,234.8619 52.13,243.6819 59.13,251.9819 C77.39,273.6719 152.59,281.5219 204.61,284.3719 " fill="none" id="Ahorro-&gt;Vacio" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="209.88,284.6419,201.0973,280.1849,204.8866,284.3851,200.6864,288.1744,209.88,284.6419" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="80" x="60.13" y="248.6719">el nivel llega a 0</text><!--MD5=[66429f429b568490e755895dfb1c90e8]
+link Vacio to Ahorro--><path d="M210.01,274.8119 C192.41,269.4119 172.62,261.9119 156.13,251.9819 C153.17,250.2019 142.94,240.6919 132.32,230.5119 " fill="none" id="Vacio-&gt;Ahorro" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="128.72,227.0519,132.4409,236.1708,132.3264,230.5151,137.9821,230.4007,128.72,227.0519" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="194" x="157.13" y="248.6719">entra agua y el nivel queda bajo el 25 %</text><!--MD5=[0c83ad26434c8b0e180141559a946c32]
+link Vacio to Normal--><path d="M302.25,283.5519 C376.57,278.5619 517.59,264.3119 548.13,226.9819 C610.64,150.5819 419.21,127.2419 326.91,120.5219 " fill="none" id="Vacio-&gt;Normal" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="321.78,120.1619,330.4844,124.7699,326.7682,120.5049,331.0332,116.7888,321.78,120.1619" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="182" x="562.13" y="199.1719">entra agua y de un salto pasa el 25 %</text><text fill="#000000" font-family="sans-serif" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="184" x="561.13" y="212.7919">(cuando el tiempo avanza muy rápido)</text><!--MD5=[832eb2d0875ce0c2c5e22835e3bbfda1]
+link Normal to Vacio--><path d="M321.75,129.1619 C332.87,134.2519 343.6,141.5619 350.13,151.9819 C361.92,170.8219 362.89,233.7919 350.13,251.9819 C340.19,266.1419 323.74,274.4319 307.35,279.2719 " fill="none" id="Normal-&gt;Vacio" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="302.28,280.6719,312.0187,282.141,307.1008,279.3454,309.8964,274.4276,302.28,280.6719" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="99" x="403.63" y="199.1719">se agota de un salto</text><text fill="#000000" font-family="sans-serif" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="184" x="361.13" y="212.7919">(cuando el tiempo avanza muy rápido)</text><!--MD5=[f6c7649abcc633255c17e29400cb300d]
+@startuml 03-estados-tinaco
+title Estados del agua en el tinaco
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+skinparam nodesep 10
+skinparam ranksep 20
+skinparam ArrowFontSize 10
+
+state "Con reserva" as Normal
+state "Nivel bajo:\nla casa ahorra" as Ahorro
+state "Sin agua (0 %)" as Vacio
+
+[*] - -> Normal : se crea la casa o se reinicia la simulación\n(el tinaco arranca lleno)
+Normal - -> Ahorro : el nivel baja al 20 % de la capacidad
+Ahorro - -> Normal : el nivel vuelve a pasar el 25 %
+Ahorro - -> Vacio : el nivel llega a 0
+Vacio - -> Ahorro : entra agua y el nivel queda bajo el 25 %
+Vacio - -> Normal : entra agua y de un salto pasa el 25 %\n(cuando el tiempo avanza muy rápido)
+Normal - -> Vacio : se agota de un salto\n(cuando el tiempo avanza muy rápido)
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 04:22:07 CST 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.0.3+1-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: es
+Country: MX
+--></g></svg>

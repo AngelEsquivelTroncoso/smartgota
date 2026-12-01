@@ -8,7 +8,7 @@ Es un proyecto web estático: `index.html` + `styles.css` + `dominio.js` + `app.
 
 1. Abre `index.html` directamente en el navegador (`file://` funciona).
 2. Si no existe una casa guardada, la app muestra el onboarding para crear una.
-3. Para empezar de cero, usa **Reiniciar casa** en el menú **Más** de “Mi casa”. La app borra también los datos antiguos y vuelve a abrir el onboarding.
+3. Para empezar de cero, usa **Cambiar vivienda** (el botón con borde junto a Personas y Tinaco en “Mi casa”). La app borra también los datos antiguos y vuelve a abrir el onboarding.
 
 Internet solo es necesario para el gráfico (Chart.js) y la exportación PDF (jsPDF), que se cargan desde CDN. El resto funciona sin conexión.
 
@@ -73,7 +73,7 @@ smartgota:estado:v3
 - La simulación guarda nivel, tiempo, consumo acumulado y estado de bomba al ocultar o cerrar la pestaña.
 - Si no hay un `v3` válido, se abre el onboarding; los datos de `v1` o `v2` no se migran.
 - Un `v3` anterior con perfil de vivienda (`basica`, `familiar` o `amplia`) se normaliza al tamaño equivalente (`bajo`, `medio` o `alto`); al cargar, todos los dispositivos sincronizan su uso y frecuencia con los promedios del tamaño y los contextos de la habitación.
-- Para reiniciar de forma soportada, usa **Reiniciar casa**. Borrar la clave con la pestaña abierta puede no ser suficiente: la simulación se vuelve a guardar al recargar o cerrar.
+- Para reiniciar de forma soportada, usa **Cambiar vivienda**. Borrar la clave con la pestaña abierta puede no ser suficiente: la simulación se vuelve a guardar al recargar o cerrar.
 - Si `localStorage` no está disponible (modo privado, cupo lleno o bloqueado), la app sigue funcionando en memoria y muestra un aviso.
 - Los datos no salen del navegador.
 
@@ -115,15 +115,33 @@ Si un cambio de CSS o JavaScript no se ve en el navegador, actualiza el parámet
 - Comprobar que la suma de los sensores por habitación coincide con el consumo real dentro del redondeo. Cada fila muestra el estado en una píldora corta (`Normal`, `Pico`, `Anómalo`) y el número usa el mismo formato que el resto (`1,133 L`).
 - Bajar el tinaco al 20 % o menos y comprobar que el consumo se reduce a la mitad, que la alerta lo explica y que la bitácora anota el cambio una sola vez; al recuperar el 25 % vuelve el consumo normal. Las fugas y el agua perdida no cambian.
 - Recargar la página y confirmar que se conserva la casa y la simulación.
-- Usar **Reiniciar casa**, confirmar y verificar que vuelve el onboarding sin recrear la casa anterior.
+- Usar **Cambiar vivienda**, confirmar y verificar que vuelve el onboarding sin recrear la casa anterior.
 - Revisar 360, 500, 768, 1244 y 1440 px sin desbordamiento horizontal.
 
 ## Alcance y notas
 
 - Es un modelo educativo; no sustituye una medición real.
-- La bomba y el tinaco están simplificados. No hay cisterna ni segunda bomba.
+- El suministro y el tinaco están simplificados: la red entrega una fracción de la demanda diaria, la madrugada llena hasta una meta y no hay bomba ni cisterna.
 - Los tiempos de “se llena” o “se vacía” son de la vivienda simulada, no del reloj real.
 - El gráfico y el PDF requieren conexión a internet para cargar sus librerías desde CDN.
+
+## Planes y documentación
+
+Los planes de trabajo están comprimidos por tema; cada uno conserva las decisiones y lo que se
+descartó, no el día a día de la implementación.
+
+| Archivo | Qué cubre |
+| --- | --- |
+| `PLAN.md` | Ahorro al 20 %, fuera el selector de eficiencia, onboarding ilustrado y huecos de la plantilla |
+| `PLAN-SUMINISTRO.md` | Régimen de suministro, bomba eliminada, cortes, llave de paso y alerta «No entra agua» |
+| `PLAN-FUGAS.md` | Los dos bugs de las fugas sorpresa y la regla única `fugaEnCurso` |
+| `PLAN-MODELO-DIAGRAMAS.md` | La historia de `docs/modelo`: cuatro devoluciones y las reglas que quedaron |
+| `DIAGRAMAS.md` | El código PlantUML de las nueve figuras y si cambió con los ajustes recientes |
+| `PLAN-PDF-VISUAL.md` | El reporte PDF vectorial de una página |
+| `PLAN-CASA-EN-VIVO.md` | «Mi casa» leyendo el consumo del día en curso |
+
+El modelo completo (glosario, DFD con su diccionario de datos, trazabilidad y verificación) vive en
+`docs/modelo/`; su índice y los comandos de regeneración están en `docs/modelo/README.md`.
 
 ## Licencia
 

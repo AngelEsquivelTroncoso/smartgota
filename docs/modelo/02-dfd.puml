@@ -1,0 +1,103 @@
+@startuml 02-dfd-nivel-0
+title DFD nivel 0: el sistema y quien lo usa
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam ArrowFontSize 11
+skinparam defaultFontSize 12
+skinparam nodesep 24
+skinparam ranksep 90
+left to right direction
+
+actor "Persona que vive\nen la casa" as U
+rectangle "0\nSistema de consumo\nde agua" as S
+
+' Tres intercambios, cada uno con su entrada y su salida. Seis flechas cortas
+' se leen mejor que dos etiquetas con listas separadas por puntos medios; el
+' detalle atómico vive en el nivel 1 y en el diccionario.
+U --> S : vivienda elegida
+S --> U : plano, consumo y recomendación
+
+U --> S : órdenes de la simulación
+S --> U : tinaco, caudales, avisos y resumen
+
+U --> S : solicitud de reporte
+S --> U : reporte descargable
+@enduml
+
+@startuml 02-dfd-nivel-1a
+title DFD nivel 1a: la casa y su consumo (hoja 1 de 2)
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam ArrowFontSize 10
+skinparam defaultFontSize 12
+skinparam nodesep 16
+skinparam ranksep 24
+skinparam padding 4
+left to right direction
+
+actor "Persona que vive\nen la casa" as U
+
+rectangle "1\nRegistrar la\nvivienda" as P1
+rectangle "2\nEstimar el\nconsumo" as P2
+rectangle "3\nPriorizar y\nrecomendar" as P3
+
+database "D1\nVivienda\ny sesión" as D1
+database "D3\nCatálogo y\npromedios" as D3
+
+U --> P1 : vivienda elegida\no cambio confirmado
+D3 --> P1 : plantilla y capacidad
+P1 --> D1 : vivienda armada
+
+D1 --> P2 : vivienda y habitantes
+D1 --> P2 : consumo del día
+D3 --> P2 : promedios por uso
+P2 --> D1 : consumo por aparato
+
+P2 --> P3 : consumo por tipo\ny por habitación
+P2 --> U : plano de la casa\ncon el consumo por aparato
+P3 --> U : cifras priorizadas\ny recomendación
+@enduml
+
+@startuml 02-dfd-nivel-1b
+title DFD nivel 1b: el día simulado y el reporte (hoja 2 de 2)
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam ArrowFontSize 10
+skinparam defaultFontSize 12
+skinparam nodesep 16
+skinparam ranksep 24
+skinparam padding 4
+left to right direction
+
+actor "Persona que vive\nen la casa" as U
+
+rectangle "2\nEstimar el\nconsumo\n(viene de la hoja 1)" as P2
+rectangle "4\nSimular el\ndía" as P4
+rectangle "5\nGenerar el\nreporte" as P5
+
+database "D1\nVivienda\ny sesión" as D1
+database "D2\nSimulación\nen curso" as D2
+database "D3\nCatálogo y\npromedios" as D3
+
+P2 --> P4 : demanda del día
+' La simulación parte de la vivienda y de la estimación por aparato que dejó
+' el proceso 2. Sin leer ese consumo, F06 escribiría en D1 sin lector.
+D1 --> P4 : vivienda, capacidad\ny consumo por aparato
+' Las reglas de cálculo viven en D3 y el proceso 4 las necesita para simular.
+D3 --> P4 : reglas de cálculo
+U --> P4 : órdenes de la simulación
+P4 --> D2 : estado de la simulación
+P4 --> D1 : consumo de la simulación
+P4 --> U : tinaco, caudal por habitación\ny avisos
+P4 --> U : resumen de la sesión
+
+P2 --> P5 : desglose por tipo
+D2 --> P5 : fugas de la simulación
+U --> P5 : solicitud de reporte
+P5 --> U : reporte descargable
+
+' Continuación: el detalle del proceso 4 vive en su propia figura.
+url of P4 is [[02b-dfd-simulacion.svg]]
+' Vuelta a la hoja anterior por el proceso que la origina.
+url of P2 is [[02-dfd-nivel-1a.svg]]
+@enduml

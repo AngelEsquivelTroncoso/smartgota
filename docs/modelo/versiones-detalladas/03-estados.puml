@@ -1,0 +1,225 @@
+@startuml estado-vivienda
+title Maquina de estados — Ciclo de vida de la vivienda
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 11
+
+[*] --> SinVivienda : cargarEstado() sin v3 valido
+state "Sin vivienda" as SinVivienda
+
+SinVivienda --> Onboarding : iniciarApp()\n(onboardingCompletado = false)
+state "Onboarding abierto" as Onboarding
+
+state "Casa creada" as CasaCreada
+Onboarding --> CasaCreada : elegirVivienda(perfil)\ncrearCasa() y cerrarOnboarding()
+
+[*] --> CasaCreada : recarga\ncargarEstado() con v3 valido
+CasaCreada --> CasaCreada : recarga\nrestaura plano, dispositivos y simulacion
+CasaCreada --> Onboarding : "Cambiar vivienda" confirmado\ncambiarVivienda() : borra v3 y location.reload()
+
+note right of Onboarding
+  Tres tarjetas: Compacta, Estandar y Amplia.
+  Elegir una fija habitantes (2, 4 o 5) y
+  capacidad (300, 750 o 1100 L) y genera la
+  plantilla. No hay campos que validar ni
+  boton de cancelar: el modal atrapa el foco
+  y Escape no lo cierra.
+end note
+
+note right of CasaCreada
+  El aviso ambar solo aparece cuando se llega
+  desde "Cambiar vivienda" (habia casa previa).
+  Con reiniciandoCasa = true, persistirSimulacion()
+  no reescribe la casa que se acaba de borrar.
+  El plano es inmutable: no hay estados para
+  agregar, mover, borrar ni configurar aparatos.
+end note
+
+legend bottom
+  Los estados son los del estado persistido en
+  localStorage['smartgota:estado:v3'] y las guardas
+  son condiciones verificables, no pasos de UI.
+endlegend
+@enduml
+
+@startuml estado-sesion
+title Maquina de estados — Sesion de simulacion
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 11
+
+state "Listo" as Listo
+state "En marcha" as EnMarcha
+state "En pausa" as EnPausa
+state "Resumen de sesion" as Resumen
+
+[*] --> Listo : arranque sin corrida previa
+[*] --> EnPausa : recarga con simTiempo > 0\nsimCorriendo = false
+[*] --> EnMarcha : recarga con simCorriendo = true\nsincronizarSimDesdeEstado() y simIniciar()
+
+Listo --> EnMarcha : Reproducir / simIniciar()
+EnPausa --> EnMarcha : Reproducir / simIniciar()
+EnMarcha --> EnPausa : Pausa / simPausar()
+EnMarcha --> Resumen : Finalizar / simPausar()\ny mostrarResumenSimulacion()
+Resumen --> EnPausa : cerrar el modal
+EnMarcha --> Listo : Reiniciar / simReiniciar()
+EnPausa --> Listo : Reiniciar / simReiniciar()
+
+note right of EnMarcha
+  simPaso() avanza con requestAnimationFrame:
+  dt real acotado a 0,1 s por Sim.velocidad
+  (1x a 21600x) y partido en fronteras horarias.
+  Ningun estado detiene la corrida por falta de
+  agua: el tinaco seco aplica escasez y sigue.
+end note
+
+note bottom of Listo
+  La etiqueta visible de #sim-estado-sesion es
+  Listo, En marcha o En pausa. No existe el
+  estado "Tanque vacio" de versiones anteriores.
+  La velocidad y el interruptor de cortes son
+  atributos de la corrida, no estados.
+end note
+
+legend bottom
+  Maquina de Sim.corriendo y Sim.tiempo. Las tres
+  etiquetas las escribe renderEstadoSesion().
+endlegend
+@enduml
+
+@startuml estado-tinaco
+title Maquina de estados — Nivel del tinaco y ahorro
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 11
+
+state "Lleno" as Lleno
+state "Normal" as Normal
+state "Ahorro (nivel <= 20 %)" as Ahorro
+state "Vacio (nivel = 0)" as Vacio
+
+[*] --> Lleno : crearCasa() o simReiniciar()\nSim.nivel = Estado.capacidad
+Lleno --> Normal : neto < 0\n(el consumo baja el nivel)
+Normal --> Lleno : entrada de madrugada\nhasta alcanzar la meta
+Normal --> Ahorro : nivel <= 20 % de la capacidad\nevaluarAhorro() activa factor 0,5
+Ahorro --> Normal : nivel > 25 %\n(solo con activoPrevio = true)
+Ahorro --> Vacio : nivel = 0
+Vacio --> Ahorro : nivel > 0
+
+note right of Ahorro
+  Banda de histeresis: entra en 20 % y no sale
+  hasta superar 25 %. Sin ella el nivel oscilaba
+  en el borde y la bitacora escribia eventos por
+  fotograma. El factor 0,5 se aplica al tramo
+  humano; las fugas siguen a caudal completo.
+  Es el mismo umbral que pinta simRender() como
+  estado "critico".
+end note
+
+note right of Vacio
+  escasez = entrada / demanda: la casa consume
+  solo lo que entra, no se apaga de golpe.
+  La bitacora declara seco en 0 y "recuperado"
+  recien al pasar el 20 %, y la simulacion no
+  se pausa.
+end note
+
+legend bottom
+  Guardas calculadas por evaluarAhorro(nivel, capacidad,
+  activoPrevio) en dominio.js y aplicadas en simFlujos().
+  0 <= nivel <= capacidad siempre (simPaso y simRender).
+endlegend
+@enduml
+
+@startuml estado-suministro
+title Maquina de estados — Suministro de la red
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 11
+
+state "Red de dia (fraccion de la demanda)" as RedDia
+state "Madrugada llenando (6 L/min)" as MadrugadaLlenando
+state "Madrugada en su meta (red cerrada)" as MadrugadaEnMeta
+state "Corte de agua (0 L/min)" as Corte
+
+[*] --> RedDia : hora actual >= 05:00
+[*] --> MadrugadaLlenando : 00:00 y nivel < meta
+[*] --> MadrugadaEnMeta : 00:00 y nivel >= meta
+
+RedDia --> MadrugadaLlenando : 00:00 y nivel < meta * capacidad
+RedDia --> MadrugadaEnMeta : 00:00 y nivel >= meta * capacidad
+MadrugadaLlenando --> MadrugadaEnMeta : nivel >= meta * capacidad - 0,5
+MadrugadaLlenando --> RedDia : 05:00
+MadrugadaEnMeta --> RedDia : 05:00
+RedDia --> Corte : hayCorte()\nenCorte(horaAbs, semilla)
+MadrugadaLlenando --> Corte : hayCorte()
+MadrugadaEnMeta --> Corte : hayCorte()
+Corte --> RedDia : hora >= hasta\ny no es madrugada
+Corte --> MadrugadaLlenando : hora >= hasta\ny 00:00-05:00 con nivel < meta
+Corte --> MadrugadaEnMeta : hora >= hasta\ny 00:00-05:00 con nivel >= meta
+
+note right of MadrugadaEnMeta
+  No es un corte: la red se cierra porque la meta
+  de la noche ya se alcanzo. El vaso no se pinta
+  ambar ni aparece la pildora "Corte de agua";
+  solo se apaga el chorro.
+end note
+
+note right of Corte
+  Con #sim-cortes-activo desmarcado este estado es
+  inalcanzable. enCorte() mira el corte del dia y
+  el del dia anterior, porque el corte grave
+  (24 h + duracion) cruza la medianoche.
+  El ambar depende de hayCorte(), no de f.red <= 0.
+end note
+
+legend bottom
+  Guardas de entradaRedLps(horaAbs, humanoDia) y
+  metaDeLaNoche(horaAbs) en app.js; corteDelDia(),
+  enCorte(), enMadrugada() y flujoDiaLps() en dominio.js.
+  Sin Sim.nivel (casa sin arrancar) no entra agua.
+endlegend
+@enduml
+
+@startuml estado-fuga
+title Maquina de estados — Fuga sorpresa
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 11
+
+state "Desactivada" as Desactivada
+state "Armada (caso sorteado, antes de la hora)" as Armada
+state "Revelada (fuga en curso)" as Revelada
+
+[*] --> Armada : casa creada o recarga con\nsimFugasActivo = true
+Armada --> Desactivada : desmarcar #sim-fugas-activo\nlimpiarFugasReveladas()
+Desactivada --> Armada : marcar #sim-fugas-activo\naplicarCasoFuga(casoFugaAleatorio())
+Revelada --> Desactivada : desmarcar #sim-fugas-activo
+Armada --> Revelada : Sim.tiempo >= Sim.segInicioFuga\nde la primera fuga
+Revelada --> Revelada : llega la hora de la segunda fuga\n(solo si el caso tiene dos)
+Revelada --> Armada : simReiniciar()\no reactivar el interruptor\n(caso nuevo, ancla = Sim.tiempo)
+Armada --> Armada : simReiniciar()\n(caso nuevo)
+
+note right of Armada
+  aplicarCasoFuga() guarda fugaAncla = Sim.tiempo y
+  programa cada fuga con inicioFugaDesde(hora, ancla):
+  la proxima vez que el reloj marque esa hora, con dia
+  de por medio si ya paso. Por eso encenderla a las
+  20:00 no revela nada al instante.
+end note
+
+note right of Revelada
+  fugaEnCurso(Sim.fugasActivo, segInicioFuga, Sim.tiempo)
+  manda: con el interruptor apagado la fuga no existe
+  aunque Sim.fugasActivas conserve los ids. marcarFugasReveladas()
+  revela solo las que ya empezaron y registra
+  "Anomalia detectada en <habitacion>".
+end note
+
+legend bottom
+  Un caso tiene 1 o 2 aparatos con horas distintas, asi que la
+  revelacion es incremental. Si el plano no tiene aparatos con
+  tasa de fuga, el caso queda armado con cero ids y nunca revela:
+  mostrarResumenSimulacion() lo dice explicitamente.
+endlegend
+@enduml

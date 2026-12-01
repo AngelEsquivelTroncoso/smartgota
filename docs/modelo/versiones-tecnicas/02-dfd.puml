@@ -1,0 +1,76 @@
+@startuml dfd-nivel-0
+title DFD nivel 0 — Contexto de SmartGota
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 11
+
+actor "Usuario" as U
+rectangle "0\nSmartGota\nSimulador educativo\nde consumo de agua" as S
+database "Navegador\nlocalStorage" as LS
+actor "CDN\nChart.js · jsPDF" as CDN
+
+U --> S : vivienda elegida
+U --> S : comandos de simulacion
+U --> S : solicitud de reporte
+
+S --> U : consumo, plano y diagnostico
+S --> U : tinaco, sensores y alertas
+S --> U : bitacora y resumen de sesion
+S --> U : reporte PDF o grafico PNG
+
+S --> LS : estado serializado
+LS --> S : estado al arrancar
+
+S --> CDN : series y datos del diagnostico
+CDN --> S : grafico, PDF y PNG
+@enduml
+
+@startuml dfd-nivel-1
+title DFD nivel 1 — Procesos y almacenes
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 10
+left to right direction
+
+actor "Usuario" as U
+
+rectangle "1\nGestionar\nvivienda" as P1
+rectangle "2\nCalcular\ndemanda" as P2
+rectangle "3\nPresentar\ndiagnostico" as P3
+rectangle "4\nSimular\nel dia" as P4
+rectangle "5\nExportar" as P5
+rectangle "6\nPersistir y\nrestaurar" as P6
+
+artifact "Plantillas y promedios\n(referencia de lectura)" as REF
+
+database "D1\nEstado\n(en memoria)" as D1
+database "D2\nlocalStorage\nv3" as D2
+database "D3\nSim\n(runtime)" as D3
+
+U --> P1 : perfil elegido
+REF --> P1 : plantilla y capacidad
+
+P1 --> D1 : casa creada
+D1 --> P2 : casa y habitantes
+REF --> P2 : promedios y pesos
+P2 --> D1 : uso por dispositivo
+
+P2 --> P3 : consumo por tipo y por sala
+P3 --> U : dona, top de tipos y recomendacion
+
+P2 --> P4 : demanda del dia
+D1 --> P4 : casa y capacidad
+U --> P4 : iniciar, pausar, velocidad,\ncortes y fugas
+P4 --> D3 : nivel, consumo, perdidas\ny bitacora
+P4 --> U : caudal por habitacion\ny alertas
+
+P2 --> P5 : desglose por tipo
+D3 --> P5 : escenario de fugas
+P5 --> U : reporte PDF o grafico PNG
+
+P4 --> P6 : estado de la corrida
+D1 --> P6 : estado completo
+P6 --> D2 : JSON serializado
+D2 --> P6 : estado al arrancar
+P6 --> D1 : estado restaurado
+@enduml

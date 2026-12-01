@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="337px" preserveAspectRatio="none" style="width:953px;height:337px;" version="1.1" viewBox="0 0 953 337" width="953px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="202" x="379" y="11.7589">Funcionalidad: lo que la persona logra</text><!--MD5=[4c2266a8f9758de0862e6464cd733fd9]
+cluster SmartGota--><rect fill="#FFFFFF" height="181" style="stroke: #000000; stroke-width: 1.5;" width="904" x="22" y="145.9819"/><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="61" x="443.5" y="159.7408">SmartGota</text><ellipse cx="101.2085" cy="201.9236" fill="#F4F9F7" rx="62.7085" ry="14.9417" style="stroke: #2F6F5E; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="93" x="54.7085" y="205.9145">Elegir mi vivienda</text><ellipse cx="255.9985" cy="202.0231" fill="#F4F9F7" rx="77.9985" ry="22.5412" style="stroke: #2F6F5E; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="68" x="221.9985" y="196.0872">Ver mi casa y</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="115" x="198.4985" y="211.0691">cuánta agua consumo</text><ellipse cx="414.8934" cy="201.9372" fill="#F4F9F7" rx="66.8934" ry="21.9553" style="stroke: #2F6F5E; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="101" x="364.3934" y="201.8067">Descubrir una fuga</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="32" x="398.8934" y="216.7886">oculta</text><a href="01b-detalle-simulacion.svg" target="_top" title="01b-detalle-simulacion.svg" xlink:actuate="onRequest" xlink:href="01b-detalle-simulacion.svg" xlink:show="new" xlink:title="01b-detalle-simulacion.svg" xlink:type="simple"><ellipse cx="561.8559" cy="297.6531" fill="#F4F9F7" rx="56.3559" ry="13.6712" style="stroke: #2F6F5E; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="76" x="523.8559" y="301.644">Simular un día</text></a><ellipse cx="559.0778" cy="202.1773" fill="#F4F9F7" rx="62.5778" ry="22.1954" style="stroke: #2F6F5E; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="93" x="512.5778" y="201.6589">Programar cortes</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="42" x="538.0778" y="216.6408">de agua</text><ellipse cx="696.9729" cy="202.1206" fill="#F4F9F7" rx="61.4729" ry="23.1387" style="stroke: #2F6F5E; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="87" x="653.4729" y="200.1447">Entender en qué</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="67" x="663.4729" y="215.1266">se va el agua</text><ellipse cx="841.218" cy="202.1255" fill="#F4F9F7" rx="68.718" ry="16.1436" style="stroke: #2F6F5E; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="108" x="787.218" y="206.1164">Llevarme un reporte</text><!--MD5=[ee0fec323975fbe97ba28321ad4c4bf3]
+entity U--><ellipse cx="559" cy="32.4819" fill="#FEFECE" rx="8" ry="8" style="stroke: #A80036; stroke-width: 1.5;"/><path d="M559,40.4819 L559,67.4819 M546,48.4819 L572,48.4819 M559,67.4819 L546,82.4819 M559,67.4819 L572,82.4819 " fill="none" style="stroke: #A80036; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="90" x="514" y="96.7408">Persona que vive</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="50" x="514" y="111.7227">en la casa</text><!--MD5=[e5fe51f3af28d8377bed06bc83cc97d5]
+link U to CU1--><path d="M513.79,69.9519 C438.78,71.6019 285.52,82.2219 171,137.9819 C148.96,148.7119 128.73,168.4819 115.75,183.0219 " fill="none" id="U-&gt;CU1" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="112.28,186.9719,121.2168,182.8327,115.5725,183.209,115.1962,177.5647,112.28,186.9719" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[c680c3c26fc73b8fd427f8924a48152c]
+link U to CU2--><path d="M513.88,79.3719 C468.57,89.8719 397.55,109.2519 341,137.9819 C320.17,148.5719 299.05,164.1919 283.07,177.2319 " fill="none" id="U-&gt;CU2" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="279.13,180.4819,288.6164,177.8347,282.9851,177.2978,283.522,171.6665,279.13,180.4819" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[bd46ef98f9e6bd81f2e29c12897522d6]
+link U to CU3--><path d="M604.19,112.8719 C626.59,134.1419 652.81,159.0319 671.66,176.9219 " fill="none" id="U-&gt;CU3" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="675.32,180.4019,671.5444,171.3055,671.6929,176.9604,666.038,177.1089,675.32,180.4019" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[c2eea277ec972d1016a2636a97762e02]
+link U to CU4--><path d="M604.23,79.5619 C647.59,89.9419 713.95,109.0019 766,137.9819 C787.46,149.9319 808.57,168.4419 822.91,182.3219 " fill="none" id="U-&gt;CU4" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="826.76,186.1019,823.1318,176.9457,823.1889,182.6022,817.5324,182.6594,826.76,186.1019" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[ca4c5b6af7f7cb43fcaa42d5f861c62d]
+link U to CU5--><path d="M604.26,71.6619 C691.5,75.9619 877.76,90.5919 917,137.9819 C941.66,167.7619 941.22,194.8419 917,224.9819 C880.72,270.1319 712.74,287.3319 621.45,293.4219 " fill="none" id="U-&gt;CU5" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="616.36,293.7519,625.5938,297.1778,621.3501,293.4373,625.0905,289.1936,616.36,293.7519" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[aba06af8ed6166204099cb7619a43d2e]
+link U to CU6--><path d="M559,115.0619 C559,134.9219 559,157.5519 559,174.6019 " fill="none" id="U-&gt;CU6" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="559,179.7019,563,170.7019,559,174.7019,555,170.7019,559,179.7019" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[de0f144b02daac4449637d51b703bf72]
+link U to CU7--><path d="M513.83,111.0719 C489.86,132.8819 461.26,158.9019 441.01,177.3219 " fill="none" id="U-&gt;CU7" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="437.07,180.9019,446.4166,177.7968,440.7658,177.5343,441.0284,171.8835,437.07,180.9019" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[f6cb94eb11578331f0c6cd7a9424a620]
+link CU7 to CU5--><path d="M413.73,224.2519 C414.06,239.0619 417.1,258.1919 429,269.9819 C439.87,280.7519 473.99,287.4119 504.95,291.3719 " fill="none" id="CU7-&gt;CU5" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="510.28,292.0319,501.8402,286.9554,505.318,291.417,500.8564,294.8947,510.28,292.0319" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="48" x="469" y="251.7408">«extend»</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="126" x="430" y="266.7227">si el caso llega a su hora</text><!--MD5=[90b203c6a4e99e49322cfdd27219410a]
+link CU6 to CU5--><path d="M559.68,224.2019 C560.21,240.6119 560.93,263.0819 561.43,278.5819 " fill="none" id="CU6-&gt;CU5" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="561.6,283.9619,565.3153,274.8407,561.4429,278.9644,557.3193,275.092,561.6,283.9619" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="48" x="611.5" y="251.7408">«extend»</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="147" x="562" y="266.7227">los cortes solo afectan al día</text><!--MD5=[0f2baab18d11c3b1b6574f8c0fcfd08f]
+@startuml 01-casos-de-uso
+title Funcionalidad: lo que la persona logra
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+skinparam nodesep 14
+skinparam ranksep 28
+skinparam usecase {
+  BackgroundColor #F4F9F7
+  BorderColor #2F6F5E
+}
+
+actor "Persona que vive\nen la casa" as U
+
+rectangle "SmartGota" {
+  usecase "Elegir mi vivienda" as CU1
+  usecase "Ver mi casa y\ncuánta agua consumo" as CU2
+  usecase "Descubrir una fuga\noculta" as CU7
+  usecase "Simular un día" as CU5
+  usecase "Programar cortes\nde agua" as CU6
+  usecase "Entender en qué\nse va el agua" as CU3
+  usecase "Llevarme un reporte" as CU4
+}
+
+U - -> CU1
+U - -> CU2
+U - -> CU3
+U - -> CU4
+U - -> CU5
+U - -> CU6
+U - -> CU7
+
+CU7 ..> CU5 : <<extend>>\nsi el caso llega a su hora
+CU6 ..> CU5 : <<extend>>\nlos cortes solo afectan al día
+
+url of CU5 is [[01b-detalle-simulacion.svg]]
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 04:22:07 CST 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.0.3+1-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: es
+Country: MX
+--></g></svg>

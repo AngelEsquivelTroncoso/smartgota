@@ -44,10 +44,10 @@ El objetivo pedagógico es que la persona **entienda el origen del gasto** (qué
 | Lógica | JavaScript ES2022 “vanilla” | Dos scripts clásicos: `dominio.js` y `app.js` |
 | Estilos | CSS moderno | Custom properties, Grid, Flexbox, `clamp()`, `media queries`, `prefers-reduced-motion` |
 | Gráfico | Chart.js 4.4.4 (CDN) | Dona de consumo por tipo de aparato |
-| Exportación | jsPDF 2.5.1 (CDN) | Reporte en PDF; el PNG sale de un `<canvas>` |
+| Exportación | jsPDF 2.5.1 (CDN) | Reporte PDF vectorial de una página; el PNG es una tarjeta de 1600×1200 |
 | Persistencia | `localStorage` | Clave `smartgota:estado:v3` |
 | Iconografía | Sprite SVG en línea | `<symbol>` + `<use>`; sin emojis ni imágenes raster |
-| Pruebas | `node --test` (módulo nativo) | 31 pruebas del núcleo de cálculo, sin dependencias |
+| Pruebas | `node --test` (módulo nativo) | 65 pruebas del núcleo de cálculo, sin dependencias |
 | Calidad | ESLint 8 + Prettier 3 | Solo desarrollo (`devDependencies`) |
 | Servidor / backend | **Ninguno** | No hay API, base de datos ni despliegue automatizado |
 
@@ -106,7 +106,7 @@ TI2/
 ├── index.html        Estructura, dos vistas, modales, sprite SVG y controles
 ├── styles.css        Tema visual completo (19 secciones numeradas) y responsive
 ├── dominio.js        Núcleo de cálculo puro (cargado antes de app.js)
-├── dominio.test.js   31 pruebas del núcleo (node --test)
+├── dominio.test.js   65 pruebas del núcleo (node --test)
 ├── app.js            Estado, plantillas, plano, diagnóstico, simulación
 ├── package.json      Solo ESLint/Prettier y el runner de pruebas (desarrollo)
 ├── AGENTS.md         Guía técnica interna para agentes/colaboradores
@@ -353,6 +353,24 @@ Se lee en tres bloques, en este orden:
 
 Acción destructiva: **“Cambiar vivienda”** (botón con borde e icono de casa, junto a Personas/Tinaco). Pide confirmación, borra `v3` y recarga con el onboarding abierto.
 
+### “Mi casa” en vivo
+
+Mientras la simulación corre, la vista deja de describir el escenario y describe el **día en curso**. El plano no cambia (la casa es inmutable): lo que cambia es cuánto de su día ya ocurrió. Con `Sim.tiempo > 0` la banda pasa a “Consumido hoy”, la cifra grande, las salas, la dona y las barras por tipo muestran los litros gastados desde las 00:00 simuladas, y la línea de estado dice hasta qué hora va y contra qué estimado (“consumido hasta las 14:32 · de 447 L al día”, o “en pausa a las 14:32” con el punto esmeralda apagado). “Reiniciar simulación” devuelve la vista al estimado.
+
+También los clones del plano dejan la cuota diaria y muestran los litros de hoy, para que la suma de los aparatos de una habitación coincida con su rótulo; la nota del plano cambia a “Las cifras de los aparatos son los litros que llevan en el día”. El reparto sale de `repartirAcumulado()` (núcleo puro, con pruebas): el uso humano acumula por el peso de las horas transcurridas, las fugas por reloj, y el resultado se normaliza contra los litros que la corrida midió de verdad, así que el ahorro del 20 %, los cortes y el tinaco seco quedan incluidos sin que la dona contradiga a la cifra. Un solo acumulador (`Sim.consumoDia`) basta porque no hacen falta totales por aparato: se reparten proporcionalmente. El repintado va a ≤ 2 por segundo (no por fotograma) y solo con “Mi casa” visible.
+
+### El reporte PDF
+
+`exportarPDF()` no escribe párrafos: compone **una sola página A4** con primitivas vectoriales de jsPDF (sin `addPage()`, sin capturas del canvas). Ocho bloques de alto fijo, en orden: cabecera (título + cuatro píldoras: vivienda, personas, tinaco, fecha), cuatro KPIs (L/día, L por persona, m³/mes, días de reserva), dona por tipo de aparato con el total al centro y leyenda con L y %, barras horizontales por habitación con su piso, perfil de 24 h con las horas pico resaltadas, franja de fugas, franja de agua subterránea (HACRE) y caja de recomendación de una frase. Los datos salen de `datosReporte()`, que recorre el modelo una vez (`litrosTotales()`, `resumenPorTipo()`, `resumenPorSala()`, `resumenFugas()`, `PESOS_HORA`).
+
+La dona la dibuja la geometría de `dominio.js`: `angulosDona()` reparte los grados y `arcoPuntos()` devuelve el polígono de cada rebanada. El color identifica la serie; el significado de estado es fijo (rojo = agua perdida, verde = está bien, ámbar = contexto). Medido: 1 página y 184–216 palabras de texto corrido en las tres viviendas.
+
+### El gráfico PNG
+
+`exportarPNG()` tampoco entrega la captura del canvas: compone una **tarjeta de 1600×1200 px** en un `canvas` 2D aparte, con fondo blanco, para que la imagen sobreviva a un documento o una diapositiva. Lleva el título, las mismas píldoras del PDF (vivienda, personas, tinaco, fecha) y la dona redibujada con `arcoPuntos()` y los hex de `COLORES`, con el total al centro y una leyenda que da litros y porcentaje de cada aparato; al pie, la franja de fugas (roja si se pierde agua, verde si no) y la fuente de los datos. Los datos son los mismos de `datosReporte()`, así que el PNG y el PDF nunca dicen cosas distintas.
+
+El gráfico de pantalla no se modifica: `actualizarGrafico()` y la configuración de Chart.js (recorte del 62 %, borde `#0F1B18`, sin leyenda porque la lista HTML la aporta) siguen intactos. Antes el botón descargaba `grafico.toBase64Image()`: unos 594×214 px CSS, fondo transparente y sin leyenda, de modo que en papel blanco media dona se perdía y los colores no se podían interpretar.
+
 ### 10.3 Vista “Simulador”
 
 Una sola banda con **entrada de agua** (la llave de paso de la casa: cerrada, la red no llena el tinaco y el vaso se pinta ámbar como en un corte, pero la píldora dice “Llave cerrada”), suministro, bomba y fugas; debajo el tanque con marcas cada 25 % y la línea del 20 %, el HUD (nivel, consumo, entrada) y la barra de sesión (estado, tiempo, Iniciar/Pausar, Reiniciar, Finalizar, velocidad). Al pie: bitácora plegada y acordeón de sensores.
@@ -379,12 +397,12 @@ Verificado sin desbordamiento horizontal en 360, 500, 768, 1 244 y 1 440 px. Aju
 
 ```
 npm install          # ESLint y Prettier (solo desarrollo)
-npm test             # 31 pruebas del núcleo con node --test
+npm test             # 65 pruebas del núcleo con node --test
 npm run lint         # ESLint sobre app.js y dominio.js
 npm run format:check # Prettier
 ```
 
-Cobertura de `dominio.test.js` (31 pruebas, todas en verde):
+Cobertura de `dominio.test.js` (65 pruebas, todas en verde):
 
 - Reparto 3:1 de la ducha entre baño principal y secundario; dos aparatos iguales a la mitad; un solo aparato se queda la cuota.
 - Reparto entero sin pérdida ni invención de unidades; resto a la mayor fracción; pesos en cero y listas vacías.
@@ -393,6 +411,8 @@ Cobertura de `dominio.test.js` (31 pruebas, todas en verde):
 - Prorrateo de lavadora entre cuatro personas; modo ecológico; frecuencia semanal entre siete; aparatos de caudal fijo que ignoran uso y frecuencia.
 - Caso de fuga determinista; último dígito 8/9 → dos fugas; hora entre 08:00 y 18:00; sin elegibles no hay caso; todos los elegibles pueden salir; códigos inválidos al valor por defecto.
 - Normalización del perfil antiguo; `evaluarAhorro` (borde del 20 %, banda del 25 %, capacidad inválida).
+- Geometría del reporte: `angulosDona` cierra 360° sin hueco ni rebanada fantasma; `arcoPuntos` empieza arriba, avanza en sentido horario y descarta entradas sin área.
+- Consumo acumulado del día: `pesoAcumulado` va de 0 a 1, crece dentro de la hora, ignora listas vacías o pesos en cero; `repartirAcumulado` da a cada aparato su parte del día, acumula las fugas por reloj y reparte entero sin perder litros.
 - Invariantes de datos: todo tipo con tasa de fuga existe en el catálogo; todo modo declarado tiene flujo numérico positivo.
 
 La verificación visual y de comportamiento de la interfaz es manual (ver `README.md` y `AGENTS.md`, sección “Verificación”).
@@ -407,7 +427,7 @@ La verificación visual y de comportamiento de la interfaz es manual (ver `READM
 | Líneas totales | ≈ 7 400 |
 | Dependencias en tiempo de ejecución | 0 |
 | Librerías externas (CDN, opcionales) | Chart.js, jsPDF |
-| Pruebas automatizadas | 31 |
+| Pruebas automatizadas | 65 |
 | Backend / base de datos | Ninguno |
 | Paso de build | Ninguno |
 
@@ -415,7 +435,8 @@ La verificación visual y de comportamiento de la interfaz es manual (ver `READM
 
 ## 13. Notas y discrepancias conocidas
 
-- `README.md` menciona un menú **“Más”** con “Reiniciar casa”. La versión actual usa botones visibles en el diagnóstico (`#btn-pdf`, `#btn-png`) y un botón **“Cambiar vivienda”** en la banda de resumen; ya no existe el menú desplegable. `AGENTS.md` refleja el estado real.
+- El `README.md` decía “Reiniciar casa” en un menú **“Más”** y hablaba de la bomba. Corregido el 2026-11-30: ahora dice **“Cambiar vivienda”** (el botón con borde de la banda de resumen), nombra los botones visibles del diagnóstico (`#btn-pdf`, `#btn-png`) y describe el suministro sin bomba.
+- Los planes de trabajo están comprimidos por tema en `PLAN.md`, `PLAN-SUMINISTRO.md`, `PLAN-FUGAS.md`, `PLAN-MODELO-DIAGRAMAS.md`, `PLAN-PDF-VISUAL.md` y `PLAN-CASA-EN-VIVO.md`; `DIAGRAMAS.md` reúne el código PlantUML de las nueve figuras. Los `PLAN-*.md` que se nombran dentro de esos archivos ya no existen como archivos sueltos.
 - El concepto de **“recibo mensual”** se eliminó por completo (interfaz, estado y PDF): con un plano inmutable y valores fijos por vivienda, comparar contra un recibo generaba contradicciones matemáticas. Si aparece en documentación antigua, está obsoleto.
 - Los usos que declara la plantilla (`n * 10` minutos de ducha, etc.) son **valores de arranque**: `recalcularUsosPorNivel()` los sobrescribe con los promedios del tamaño de vivienda al crear la casa y al cargar.
 - No hay migraciones de `v1`/`v2` ni del antiguo asistente de tres pasos. Al arrancar solo se lee `v3`.

@@ -1,0 +1,162 @@
+@startuml dfd-nivel-0
+title DFD nivel 0 — Contexto de SmartGota
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 11
+
+actor "Usuario" as U
+rectangle "0\nSmartGota\nSimulador educativo\nde consumo de agua" as S
+database "Navegador\nlocalStorage\nsmartgota:estado:v3" as LS
+actor "CDN\nChart.js · jsPDF" as CDN
+
+U --> S : vivienda elegida\n(bajo | medio | alto)
+U --> S : comandos de simulacion\n(iniciar, pausar, velocidad,\ncortes, fugas)
+U --> S : solicitud de reporte
+
+S --> U : consumo diario y plano
+S --> U : diagnostico y recomendacion
+S --> U : nivel del tinaco y sensores
+S --> U : bitacora y alertas
+S --> U : resumen de sesion, PDF, PNG
+
+S --> LS : estado serializado
+LS --> S : estado restaurado\n(al arrancar)
+
+S --> CDN : series de consumo\npara el grafico
+CDN --> S : lienzo renderizado
+S --> CDN : datos del diagnostico
+CDN --> S : documento PDF
+
+legend bottom
+  DFD nivel 0 (DeMarco). Proceso unico: el sistema completo.
+  Entidades externas: Usuario, Navegador, CDN.
+endlegend
+@enduml
+
+@startuml dfd-nivel-1
+title DFD nivel 1 — Procesos y almacenes de SmartGota
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 10
+left to right direction
+
+actor "Usuario" as U
+actor "CDN" as CDN
+
+rectangle "1\nGestionar\nvivienda" as P1
+rectangle "2\nCalcular\ndemanda" as P2
+rectangle "3\nPresentar\ndiagnostico" as P3
+rectangle "4\nSimular\nel dia" as P4
+rectangle "5\nRepartir a\nsensores" as P5
+rectangle "6\nRegistrar\neventos" as P6
+rectangle "7\nExportar" as P7
+rectangle "8\nPersistir y\nrestaurar" as P8
+
+database "D1\nEstado\n(en memoria)" as D1
+database "D2\nlocalStorage\nv3" as D2
+database "D3\nSim\n(runtime)" as D3
+database "D4\nPlantillas y\npromedios" as D4
+
+U --> P1 : perfil elegido
+U --> P1 : confirmacion de cambio
+P1 --> D1 : casa creada\n(pisos, habitaciones,\ndispositivos)
+P1 --> P2 : casa y habitantes
+P1 --> D2 : borra v3\nal cambiar vivienda
+D4 --> P1 : plantilla, capacidad\npor perfil
+
+D1 --> P2 : casa y habitantes
+D4 --> P2 : PROMEDIOS, roles,\npesos
+P2 --> D1 : uso y frecuencia\npor dispositivo
+P2 --> P3 : L/dia por tipo\ny por sala
+P2 --> P4 : demanda humana\ndel dia
+
+P3 --> U : dona, top de tipos,\nrecomendacion
+P3 --> P7 : desglose\npara reporte
+
+D1 --> P4 : casa, capacidad
+D4 --> P4 : constantes de\nsuministro y ahorro
+U --> P4 : iniciar, pausar,\nvelocidad, cortes, fugas
+P4 --> D3 : nivel, tiempo,\nconsumo, perdidas
+D3 --> P5 : consumo del instante\ny fugas en curso
+D1 --> P5 : habitaciones\ny resumen por sala
+P5 --> U : caudal y estado\npor habitacion
+P4 --> D3 : fugas reveladas
+
+D3 --> P6 : fotograma anterior\n(logPrev)
+P6 --> D3 : bitacora\n(max. 30 eventos)
+P6 --> U : eventos\ncon hora
+
+P3 --> P7 : diagnostico
+D3 --> P7 : escenario\nde fugas
+P7 --> U : reporte PDF
+P7 --> CDN : series y datos
+CDN --> P7 : PDF / PNG
+
+D1 --> P8 : estado completo
+P8 --> D2 : JSON serializado
+D2 --> P8 : estado al arrancar
+P8 --> D1 : estado restaurado
+P4 --> P8 : estado de la corrida\n(al ocultar la pestana)
+
+legend bottom
+  D1 Estado: Proxy sobre MapReactivo, reactivo.
+  D2: copia plana de D1, clave smartgota:estado:v3.
+  D3 Sim: estado volatil de la corrida, fuera del Proxy (60 fps).
+  D4: constantes de dominio.js, solo lectura.
+endlegend
+@enduml
+
+@startuml dfd-nivel-2
+title DFD nivel 2 — Descomposicion del proceso 4 (simular el dia)
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 10
+
+database "D3\nSim" as D3
+database "D1\nEstado" as D1
+database "D4\nPlantillas y\npromedios" as D4
+rectangle "6\nRegistrar\neventos" as P6
+rectangle "5\nRepartir a\nsensores" as P5
+actor "Usuario" as U
+
+rectangle "4.1\nResolver\nahorro" as P41
+rectangle "4.2\nResolver\ndemanda" as P42
+rectangle "4.3\nResolver\nentrada" as P43
+rectangle "4.4\nIntegrar nivel\ny escasez" as P44
+rectangle "4.5\nDestilar\neventos" as P45
+
+D3 --> P41 : nivel, ahorroActivo
+D1 --> P41 : capacidad
+P41 --> P42 : factor de ahorro\n(1 o 0.5)
+P41 --> D3 : ahorroActivo\n(memoria de histeresis)
+
+D1 --> P42 : casa, habitantes
+D4 --> P42 : PROMEDIOS,\nTASAS_FUGA
+D3 --> P42 : caso de fuga,\nsegInicioFuga, tiempo
+P42 --> P43 : demanda humana\n(litros por dia)
+P42 --> P44 : demanda total\n(litros por segundo)
+P42 --> P44 : consumo de fuga\n(litros por segundo)
+
+D4 --> P43 : constantes de\nsuministro
+D1 --> P43 : capacidad
+D3 --> P43 : nivel, tiempo,\nsemilla, cortesActivo
+U --> P43 : velocidad, cortes
+P43 --> P44 : entrada\n(litros por segundo)
+
+P44 --> D3 : nivel del tinaco
+P44 --> D3 : consumo acumulado
+P44 --> D3 : agua perdida
+P44 --> P45 : estado del instante\n(entrada, nivel, pico, ahorro)
+P44 --> P5 : consumo y escasez
+
+P45 --> D3 : logPrev
+P45 --> P6 : transiciones\ndetectadas
+
+P43 --> P5 : red disponible
+
+legend bottom
+  Orden de ejecucion real: 4.1 → 4.2 → 4.3 → 4.4 → 4.5.
+  4.4 aplica escasez = entrada / demanda solo con el tinaco en 0.
+  P5 (repartir a sensores) usa ahorro y escasez para que B1 se cumpla.
+endlegend
+@enduml

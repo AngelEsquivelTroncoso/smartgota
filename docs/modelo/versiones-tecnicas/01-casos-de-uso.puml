@@ -1,0 +1,81 @@
+@startuml uc-general
+title Casos de uso — vision general
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam usecase {
+  BackgroundColor #F4F9F7
+  BorderColor #2F6F5E
+}
+left to right direction
+
+actor "Usuario" as U
+actor "Navegador" as NAV
+actor "CDN\nChart.js · jsPDF" as CDN
+
+rectangle "SmartGota" {
+  usecase "Elegir o cambiar vivienda\nUC-01 · UC-02" as CU01
+  usecase "Consultar el resumen\nde la casa\nUC-03" as CU02
+  usecase "Consultar el plano\ny su gasto\nUC-04" as CU03
+  usecase "Consultar el diagnostico\nUC-07 · UC-08" as CU04
+  usecase "Consultar catalogo\ne informacion\nUC-05 · UC-06" as CU05
+  usecase "Exportar reporte\no grafico\nUC-09 · UC-10" as CU06
+  usecase "Consultar la guia\nde uso\nUC-11" as CU07
+  usecase "Ir al simulador\nUC-12" as CU08
+  usecase "Controlar la simulacion\nUC-13 a UC-16" as CU09
+  usecase "Configurar cortes\ny fugas\nUC-17 · UC-18" as CU10
+  usecase "Consultar sensores\ny bitacora\nUC-19 a UC-21" as CU11
+  usecase "Finalizar sesion\ny ver el resumen\nUC-22 · UC-23" as CU12
+  usecase "Persistir y restaurar\nUC-24" as CU13
+}
+
+U --> CU01
+U --> CU02
+U --> CU03
+U --> CU04
+U --> CU05
+U --> CU06
+U --> CU07
+U --> CU08
+U --> CU09
+U --> CU10
+U --> CU11
+U --> CU12
+
+NAV --> CU13
+CDN --> CU06
+
+CU06 ..> CU04 : <<include>>
+@enduml
+
+@startuml uc-simulador
+title Casos de uso — el simulador en detalle
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam usecase {
+  BackgroundColor #F4F9F7
+  BorderColor #2F6F5E
+}
+left to right direction
+
+actor "Usuario" as U
+actor "Navegador" as NAV
+
+rectangle "SmartGota — Simulador" {
+  usecase "Ir al simulador\nUC-12" as SC01
+  usecase "Controlar la simulacion\nUC-13 a UC-16" as SC02
+  usecase "Activar cortes\nde agua\nUC-17" as SC03
+  usecase "Activar fugas\nsorpresa\nUC-18" as SC04
+  usecase "Consultar sensores\ny bitacora\nUC-19 a UC-21" as SC05
+  usecase "Finalizar sesion\ny ver el resumen\nUC-22 · UC-23" as SC06
+  usecase "Persistir y restaurar\nUC-24" as SC07
+}
+
+U --> SC01
+U --> SC02
+U --> SC03
+U --> SC04
+U --> SC05
+U --> SC06
+
+NAV --> SC07
+@enduml

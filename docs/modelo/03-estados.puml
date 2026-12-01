@@ -1,0 +1,82 @@
+@startuml 03-estados-tinaco
+title Estados del agua en el tinaco
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+skinparam nodesep 10
+skinparam ranksep 20
+skinparam ArrowFontSize 10
+
+state "Con reserva" as Normal
+' El estado no lleva el umbral en el nombre: se entra al 20 % y se sale al
+' 25 %, así que decir "20 % o menos" sería falso mientras dura.
+state "Nivel bajo:\nla casa ahorra" as Ahorro
+state "Sin agua (0 %)" as Vacio
+
+[*] --> Normal : se crea la casa o se reinicia la simulación\n(el tinaco arranca lleno)
+Normal --> Ahorro : el nivel baja al 20 % de la capacidad
+Ahorro --> Normal : el nivel vuelve a pasar el 25 %
+Ahorro --> Vacio : el nivel llega a 0
+Vacio --> Ahorro : entra agua y el nivel queda bajo el 25 %
+Vacio --> Normal : entra agua y de un salto pasa el 25 %\n(cuando el tiempo avanza muy rápido)
+Normal --> Vacio : se agota de un salto\n(cuando el tiempo avanza muy rápido)
+@enduml
+
+@startuml 03-estados-suministro
+title Estados del suministro: de dónde sale el agua
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+skinparam nodesep 10
+skinparam ranksep 20
+skinparam ArrowFontSize 10
+
+state "De día:\nla red aporta parte del consumo" as Dia
+state "Madrugada llenando\n(6 litros por minuto)" as Llenando
+state "Madrugada en su meta\n(la red se cierra)" as EnMeta
+state "Corte de agua\n(no entra nada)" as Corte
+
+[*] --> Dia : la casa se abre entre las 05:00\ny la medianoche
+[*] --> Llenando : se abre de madrugada\ny falta para la meta
+[*] --> EnMeta : se abre de madrugada\nya en su meta
+
+Dia --> Llenando : es medianoche y el tinaco\nestá por debajo de su meta
+Dia --> EnMeta : es medianoche y el tinaco\nya está en su meta\n(una de cada diecisiete noches la meta es 0 %)
+Llenando --> EnMeta : el tinaco alcanza la meta de esa noche\n(entre el 68 % y el 100 %)
+Llenando --> Dia : amanece (05:00) sin llegar a la meta
+EnMeta --> Dia : amanece (05:00)
+' El agua se sigue usando de madrugada: si el nivel baja de la meta, el
+' grifo se reabre. Sin esta flecha la máquina diría que la noche no consume.
+EnMeta --> Llenando : se usa agua de madrugada\ny el nivel baja de la meta
+
+Dia --> Corte : empieza un corte programado
+Corte --> Dia : termina el corte y es de día
+Corte --> Llenando : termina de madrugada\ny falta agua para la meta
+Corte --> EnMeta : termina de madrugada\ny ya está en su meta
+@enduml
+
+@startuml 03-estados-fuga
+title Estados de una fuga oculta
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+skinparam nodesep 10
+skinparam ranksep 20
+skinparam ArrowFontSize 10
+
+state "Apagada" as Apagada
+state "Programada\n(caso asignado, antes de su hora)" as Programada
+state "En curso\n(la fuga está gastando agua)" as EnCurso
+
+[*] --> Programada : la casa se abre con\nel interruptor de fugas encendido
+[*] --> Apagada : la casa se abre con\nel interruptor de fugas apagado
+
+Apagada --> Programada : se enciende el interruptor\n(se asigna un caso nuevo)
+Programada --> Apagada : se apaga el interruptor\no se reinicia con el interruptor apagado
+EnCurso --> Apagada : se apaga el interruptor\no se reinicia con el interruptor apagado
+
+Programada --> EnCurso : el reloj llega a la hora del caso
+EnCurso --> EnCurso : llega la hora de la segunda fuga\n(solo si el caso trae dos)
+Programada --> Programada : se reinicia con el interruptor encendido\n(caso nuevo)
+EnCurso --> Programada : se reinicia con el interruptor encendido\n(caso nuevo)
+@enduml

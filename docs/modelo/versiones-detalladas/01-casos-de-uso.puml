@@ -1,0 +1,269 @@
+' SmartGota — Diagramas de casos de uso (fase F1)
+' Fuente: app.js + index.html. Cada caso de uso corresponde a una funcion
+' o a un nodo del DOM que ya existe en la version actual de la app.
+' Render: plantuml -tsvg docs/modelo/01-casos-de-uso.puml
+
+@startuml uc-general
+title Casos de uso — vision general de SmartGota
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam ArrowFontSize 10
+skinparam usecase {
+  BackgroundColor #F4F9F7
+  BorderColor #2F6F5E
+}
+left to right direction
+
+actor "Usuario" as U
+actor "Navegador\nlocalStorage" as NAV
+actor "CDN\nChart.js · jsPDF" as CDN
+
+rectangle "SmartGota" {
+  package "A. Vivienda" as PA {
+    usecase "UC-01\nElegir vivienda" as UC01
+    usecase "UC-02\nCambiar vivienda" as UC02
+    usecase "UC-03\nConsultar resumen\nde la vivienda" as UC03
+    usecase "UC-04\nConsultar plano y\ngasto por aparato" as UC04
+  }
+  package "B. Consulta y diagnostico" as PB {
+    usecase "UC-05\nConsultar catalogo" as UC05
+    usecase "UC-06\nConsultar ficha\nde dispositivo" as UC06
+    usecase "UC-07\nConsultar diagnostico\nde consumo" as UC07
+    usecase "UC-08\nConsultar\nrecomendacion" as UC08
+    usecase "UC-09\nExportar reporte PDF" as UC09
+    usecase "UC-10\nExportar grafico PNG" as UC10
+    usecase "UC-11\nConsultar guia de uso" as UC11
+  }
+  package "C. Simulacion" as PC {
+    usecase "UC-12\nIr al simulador" as UC12
+    usecase "UC-13\nIniciar simulacion" as UC13
+    usecase "UC-14\nPausar simulacion" as UC14
+    usecase "UC-15\nAjustar velocidad" as UC15
+    usecase "UC-16\nReiniciar simulacion" as UC16
+    usecase "UC-17\nActivar o desactivar\ncortes de agua" as UC17
+    usecase "UC-18\nActivar o desactivar\nfugas sorpresa" as UC18
+    usecase "UC-19\nConsultar sensores\npor habitacion" as UC19
+    usecase "UC-20\nConsultar bitacora" as UC20
+    usecase "UC-21\nConsultar nota\nde fugas" as UC21
+    usecase "UC-22\nFinalizar sesion\ny ver resumen" as UC22
+    usecase "UC-23\nVer la fuga\nen el plano" as UC23
+    usecase "UC-24\nPersistir y restaurar\nel estado" as UC24
+  }
+}
+
+U --> UC01
+U --> UC02
+U --> UC03
+U --> UC04
+U --> UC05
+U --> UC06
+U --> UC07
+U --> UC09
+U --> UC10
+U --> UC11
+U --> UC12
+U --> UC13
+U --> UC14
+U --> UC15
+U --> UC16
+U --> UC17
+U --> UC18
+U --> UC19
+U --> UC20
+U --> UC21
+U --> UC22
+U --> UC23
+
+NAV --> UC24
+CDN --> UC09
+CDN --> UC10
+
+UC02 ..> UC01 : <<include>>
+UC03 ..> UC08 : <<include>>
+UC09 ..> UC07 : <<include>>
+UC23 ..> UC22 : <<extend>>
+
+legend bottom
+  Tres actores: el Usuario (unico actor humano, sin inicio de sesion),
+  el Navegador (almacenamiento local) y el CDN (Chart.js y jsPDF).
+  El plano es inmutable: no existen casos de uso para agregar, mover,
+  borrar ni configurar aparatos, ni para editar personas o capacidad.
+  UC-24 no lo dispara el Usuario: lo provoca el ciclo de persistencia.
+endlegend
+@enduml
+
+
+@startuml uc-modulo-a
+title Casos de uso — modulo A. Vivienda
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowFontSize 10
+skinparam usecase {
+  BackgroundColor #F4F9F7
+  BorderColor #2F6F5E
+}
+left to right direction
+
+actor "Usuario" as U
+
+rectangle "SmartGota — Vivienda" {
+  usecase "UC-02\nCambiar vivienda\ncon confirmacion" as UC02
+  usecase "UC-01\nElegir vivienda\nen el onboarding" as UC01
+  usecase "UC-03\nConsultar resumen\nde la vivienda" as UC03
+  usecase "UC-04\nConsultar plano y\ngasto por aparato" as UC04
+  usecase "UC-08\nConsultar\nrecomendacion" as UC08
+}
+
+U --> UC02
+U --> UC03
+U --> UC04
+
+UC02 ..> UC01 : <<include>>
+UC03 ..> UC08 : <<include>>
+
+note right of UC01
+  El onboarding es de seleccion directa:
+  Compacta, Estandar o Amplia.
+  Cada tarjeta fija habitantes (2/4/5)
+  y capacidad (300/750/1100 L)
+  y crea la casa al instante.
+  No pide datos: no hay validacion
+  de campos que documentar.
+end note
+
+note right of UC02
+  Unica accion destructiva de la casa:
+  confirmacion, borra la clave v3
+  y recarga con el onboarding abierto.
+end note
+@enduml
+
+
+@startuml uc-modulo-b
+title Casos de uso — modulo B. Consulta y diagnostico
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowFontSize 10
+skinparam usecase {
+  BackgroundColor #F4F9F7
+  BorderColor #2F6F5E
+}
+left to right direction
+
+actor "Usuario" as U
+actor "CDN\nChart.js · jsPDF" as CDN
+
+rectangle "SmartGota — Consulta" {
+  usecase "UC-05\nConsultar catalogo\nde dispositivos" as UC05
+  usecase "UC-06\nConsultar ficha\nde un dispositivo" as UC06
+  usecase "UC-07\nConsultar diagnostico\nde consumo" as UC07
+  usecase "UC-08\nConsultar\nrecomendacion" as UC08
+  usecase "UC-09\nExportar reporte PDF" as UC09
+  usecase "UC-10\nExportar grafico PNG" as UC10
+  usecase "UC-11\nConsultar guia de uso" as UC11
+}
+
+U --> UC05
+U --> UC06
+U --> UC07
+U --> UC09
+U --> UC10
+U --> UC11
+
+UC07 ..> UC08 : <<include>>
+UC09 ..> UC07 : <<include>>
+
+CDN --> UC09
+CDN --> UC10
+
+note right of UC06
+  Solo lectura: nombre, caudal base,
+  eficiencia y notas del catalogo.
+  El aparato del plano no abre ficha.
+end note
+
+note right of UC09
+  Requiere conexion: jsPDF viene del CDN.
+  Sin internet el boton no produce archivo.
+end note
+@enduml
+
+
+@startuml uc-modulo-c
+title Casos de uso — modulo C. Simulacion
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam ArrowFontSize 10
+skinparam usecase {
+  BackgroundColor #F4F9F7
+  BorderColor #2F6F5E
+}
+left to right direction
+
+actor "Usuario" as U
+actor "Navegador\nlocalStorage" as NAV
+
+rectangle "SmartGota — Simulador" {
+  usecase "UC-12\nIr al simulador" as UC12
+  usecase "UC-13\nIniciar simulacion" as UC13
+  usecase "UC-14\nPausar simulacion" as UC14
+  usecase "UC-15\nAjustar velocidad\n(1x a 21600x)" as UC15
+  usecase "UC-16\nReiniciar simulacion" as UC16
+  usecase "UC-17\nActivar o desactivar\ncortes de agua" as UC17
+  usecase "UC-18\nActivar o desactivar\nfugas sorpresa" as UC18
+  usecase "UC-19\nConsultar sensores\npor habitacion" as UC19
+  usecase "UC-20\nConsultar bitacora" as UC20
+  usecase "UC-21\nConsultar nota\nde fugas" as UC21
+  usecase "UC-22\nFinalizar sesion\ny ver resumen" as UC22
+  usecase "UC-23\nVer la fuga\nen el plano" as UC23
+  usecase "UC-24\nPersistir y restaurar\nel estado" as UC24
+}
+
+U --> UC12
+U --> UC13
+U --> UC14
+U --> UC15
+U --> UC16
+U --> UC17
+U --> UC18
+U --> UC19
+U --> UC20
+U --> UC21
+U --> UC22
+U --> UC23
+
+NAV --> UC24
+UC23 ..> UC22 : <<extend>>
+
+note right of UC13
+  Iniciar y pausar son dos casos de uso
+  distintos porque el estado de sesion
+  los distingue: Listo / En marcha / En pausa.
+end note
+
+note right of UC17
+  Sorteo determinista por semana.
+  No hay selector de modo de suministro:
+  el interruptor de cortes es el unico control.
+end note
+
+note right of UC18
+  Sortea un caso nuevo al encender y al reiniciar.
+  La fuga se revela a su hora, no al activarla.
+end note
+
+note right of UC23
+  Abre el piso de la fuga y enfoca el aparato.
+  Extension de UC-22: solo existe
+  despues de finalizar la sesion.
+end note
+
+note right of UC24
+  No es una accion del usuario: guarda al cambiar
+  el estado y al ocultar la pestania, y restaura al arrancar.
+end note
+@enduml

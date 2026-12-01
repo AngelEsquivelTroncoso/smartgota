@@ -1,0 +1,54 @@
+@startuml 02b-dfd-simulacion
+title DFD nivel 2: qué pasa dentro de "Simular el día"
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+skinparam nodesep 10
+skinparam ranksep 18
+skinparam ArrowFontSize 9
+skinparam padding 4
+left to right direction
+
+actor "Persona que vive\nen la casa" as U
+
+rectangle "2\nEstimar el\nconsumo" as P2
+rectangle "4.1\nEstimar la demanda\ndel día" as P41
+rectangle "4.2\nCalcular el agua\nque entra" as P42
+rectangle "4.3\nActualizar\nel tinaco" as P43
+rectangle "4.4\nRepartir el consumo\npor habitación" as P44
+rectangle "4.5\nAnotar y resumir\nla sesión" as P45
+
+database "D1\nVivienda\ny sesión" as D1
+database "D2\nSimulación\nen curso" as D2
+database "D3\nCatálogo y\npromedios" as D3
+
+P2 --> P41 : demanda del día
+P43 --> P41 : nivel del tinaco
+D3 --> P41 : pesos por hora,\ntasas de fuga y umbral
+U --> P41 : fugas activadas
+
+U --> P42 : cortes activados
+D3 --> P42 : constantes de suministro\ny cortes
+P43 --> P42 : nivel y capacidad\npara comparar con la meta
+
+P41 --> P43 : demanda del instante
+P42 --> P43 : agua que entra
+D1 --> P43 : vivienda y capacidad
+U --> P43 : pausa y velocidad
+
+P43 --> P44 : consumo y escasez
+D1 --> P44 : aparatos\ny su consumo
+P44 --> U : caudal por habitación
+
+P43 --> U : nivel del tinaco
+P43 --> D2 : nivel y consumo
+P43 --> D1 : consumo de la simulación
+P43 --> P2 : consumo del día
+P43 --> P45 : estado del instante
+
+P42 --> P45 : entrada de agua
+D2 --> P45 : totales de la sesión
+P45 --> U : avisos de la simulación
+P45 --> U : resumen de la sesión
+P45 --> D2 : eventos de la simulación
+@enduml

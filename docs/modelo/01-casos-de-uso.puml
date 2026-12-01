@@ -1,0 +1,47 @@
+@startuml 01-casos-de-uso
+title Funcionalidad: lo que la persona logra
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+skinparam nodesep 14
+skinparam ranksep 28
+skinparam usecase {
+  BackgroundColor #F4F9F7
+  BorderColor #2F6F5E
+}
+
+actor "Persona que vive\nen la casa" as U
+
+rectangle "SmartGota" {
+  ' El clúster con relaciones queda al centro; los casos sin relación van a
+  ' los extremos para que las líneas no crucen hacia el primero.
+  usecase "Elegir mi vivienda" as CU1
+  usecase "Ver mi casa y\ncuánta agua consumo" as CU2
+  usecase "Descubrir una fuga\noculta" as CU7
+  usecase "Simular un día" as CU5
+  usecase "Programar cortes\nde agua" as CU6
+  usecase "Entender en qué\nse va el agua" as CU3
+  usecase "Llevarme un reporte" as CU4
+}
+
+U --> CU1
+U --> CU2
+U --> CU3
+U --> CU4
+U --> CU5
+U --> CU6
+U --> CU7
+
+' Descubrir una fuga es condicional: solo ocurre si el caso asignado llega a
+' su hora mientras el día corre. Por eso extiende, no incluye.
+CU7 ..> CU5 : <<extend>>\nsi el caso llega a su hora
+' Los cortes son una variante de la simulación: solo afectan al día que corre.
+CU6 ..> CU5 : <<extend>>\nlos cortes solo afectan al día
+
+' El cierre de la sesión no se dibuja aquí: su nivel es la Fig. 7 (S3), para
+' no afirmar dos veces cosas distintas sobre la misma meta.
+' Navegación entre figuras: abre el SVG en el navegador y esta caja lleva a
+' su detalle. Elegir vivienda ya no tiene relación: es la precondición del
+' arranque, no un paso que se repita en cada visita.
+url of CU5 is [[01b-detalle-simulacion.svg]]
+@enduml

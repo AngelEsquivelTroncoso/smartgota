@@ -1,0 +1,67 @@
+@startuml estado-tinaco
+title Maquina de estados — Nivel del tinaco y ahorro
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 11
+
+state "Lleno" as Lleno
+state "Normal" as Normal
+state "Ahorro (nivel <= 20 %)" as Ahorro
+state "Vacio (nivel = 0)" as Vacio
+
+[*] --> Lleno : crearCasa() o simReiniciar()\nSim.nivel = Estado.capacidad
+Lleno --> Normal : neto < 0\n(el consumo baja el nivel)
+Normal --> Lleno : entrada de madrugada\nhasta alcanzar la meta
+Normal --> Ahorro : nivel <= 20 % de la capacidad\nevaluarAhorro() activa factor 0,5
+Ahorro --> Normal : nivel > 25 %\n(solo con activoPrevio = true)
+Ahorro --> Vacio : nivel = 0
+Vacio --> Ahorro : nivel > 0
+@enduml
+
+@startuml estado-suministro
+title Maquina de estados — Suministro de la red
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 11
+
+state "Red de dia (fraccion de la demanda)" as RedDia
+state "Madrugada llenando (6 L/min)" as MadrugadaLlenando
+state "Madrugada en su meta (red cerrada)" as MadrugadaEnMeta
+state "Corte de agua (0 L/min)" as Corte
+
+[*] --> RedDia : hora actual >= 05:00
+[*] --> MadrugadaLlenando : 00:00 y nivel < meta
+[*] --> MadrugadaEnMeta : 00:00 y nivel >= meta
+
+RedDia --> MadrugadaLlenando : 00:00 y nivel < meta * capacidad
+RedDia --> MadrugadaEnMeta : 00:00 y nivel >= meta * capacidad
+MadrugadaLlenando --> MadrugadaEnMeta : nivel >= meta * capacidad - 0,5
+MadrugadaLlenando --> RedDia : 05:00
+MadrugadaEnMeta --> RedDia : 05:00
+RedDia --> Corte : hayCorte()\nenCorte(horaAbs, semilla)
+MadrugadaLlenando --> Corte : hayCorte()
+MadrugadaEnMeta --> Corte : hayCorte()
+Corte --> RedDia : hora >= hasta\ny no es madrugada
+Corte --> MadrugadaLlenando : hora >= hasta\ny 00:00-05:00 con nivel < meta
+Corte --> MadrugadaEnMeta : hora >= hasta\ny 00:00-05:00 con nivel >= meta
+@enduml
+
+@startuml estado-fuga
+title Maquina de estados — Fuga sorpresa
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowFontSize 11
+
+state "Desactivada" as Desactivada
+state "Armada (caso sorteado, antes de la hora)" as Armada
+state "Revelada (fuga en curso)" as Revelada
+
+[*] --> Armada : casa creada o recarga con\nsimFugasActivo = true
+Armada --> Desactivada : desmarcar #sim-fugas-activo\nlimpiarFugasReveladas()
+Desactivada --> Armada : marcar #sim-fugas-activo\naplicarCasoFuga(casoFugaAleatorio())
+Revelada --> Desactivada : desmarcar #sim-fugas-activo
+Armada --> Revelada : Sim.tiempo >= Sim.segInicioFuga\nde la primera fuga
+Revelada --> Revelada : llega la hora de la segunda fuga\n(solo si el caso tiene dos)
+Revelada --> Armada : simReiniciar()\no reactivar el interruptor\n(caso nuevo, ancla = Sim.tiempo)
+Armada --> Armada : simReiniciar()\n(caso nuevo)
+@enduml
