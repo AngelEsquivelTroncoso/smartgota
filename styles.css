@@ -841,6 +841,20 @@ input:focus {
   text-transform: uppercase;
 }
 
+/* "Mi casa" en vivo: punto esmeralda mientras la corrida avanza. En pausa el
+   dato sigue siendo del día en curso, pero ya no se mueve, así que no lleva
+   punto: el estado se lee en la línea de abajo. */
+.banda-resumen[data-vivo='corriendo'] .banda-resumen__rotulo::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--esm);
+  vertical-align: 1px;
+}
+
 .banda-resumen__cifra {
   margin: 0;
   line-height: 1;

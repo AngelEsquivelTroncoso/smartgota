@@ -562,6 +562,150 @@ var SmartGotaDominio = (function () {
   }
 
   /**
+   * Reparte 360 grados entre las rebanadas de una dona.
+   * 0 grados es arriba (12 en punto) y el sentido es horario: así se dibuja una
+   * dona de consumo en papel. El último tramo con valor se cierra en 360 exacto
+   * para que ninguna suma de flotantes deje un hueco de 1e-13 entre rebanadas.
+   * No toca el DOM: la usa el reporte PDF y se prueba con node --test.
+   *
+   * @param {number[]} valores magnitud de cada rebanada
+   * @returns {{valor:number, fraccion:number, desde:number, hasta:number}[]}
+   */
+  function angulosDona(valores) {
+    const limpios = valores.map((v) => Math.max(0, Number(v) || 0));
+    const total = limpios.reduce((s, v) => s + v, 0);
+    if (total <= 0) {
+      return limpios.map((valor) => ({ valor, fraccion: 0, desde: 0, hasta: 0 }));
+    }
+    const fraccion = limpios.map((v) => v / total);
+    const cortes = [];
+    let suma = 0;
+    fraccion.forEach((f) => {
+      suma += f;
+      cortes.push(suma);
+    });
+    for (let i = fraccion.length - 1; i >= 0; i -= 1) {
+      if (fraccion[i] > 0) {
+        cortes[i] = 1;
+        break;
+      }
+    }
+    let desde = 0;
+    return limpios.map((valor, i) => {
+      const rebanada = { valor, fraccion: fraccion[i], desde: desde * 360, hasta: cortes[i] * 360 };
+      desde = cortes[i];
+      return rebanada;
+    });
+  }
+
+  /**
+   * Puntos del polígono que forma una rebanada de dona.
+   * Recorre el radio exterior de `desde` a `hasta` y vuelve por el interior, así
+   * el resultado se rellena cerrado y sin agujeros. Con `hasta - desde = 360`
+   * devuelve el anillo completo (exterior adelante, interior atrás), que es lo
+   * que pinta un solo tipo al 100 %.
+   *
+   * @param {number} cx centro en x
+   * @param {number} cy centro en y
+   * @param {number} rInterior radio del hueco
+   * @param {number} rExterior radio del borde
+   * @param {number} desde ángulo inicial en grados (0 = arriba)
+   * @param {number} hasta ángulo final en grados, horario y como máximo +360
+   * @param {number} pasos segmentos por radio (más pasos, curva más suave)
+   * @returns {[number, number][]} puntos absolutos, listos para cerrar
+   */
+  function arcoPuntos(cx, cy, rInterior, rExterior, desde, hasta, pasos = 24) {
+    const ri = Math.max(0, Number(rInterior) || 0);
+    const re = Number(rExterior) || 0;
+    const inicio = Number(desde) || 0;
+    const fin = Math.min(Number(hasta) || 0, inicio + 360);
+    const n = Math.max(1, Math.floor(Number(pasos) || 0));
+    if (re <= ri || !(fin > inicio)) {
+      return [];
+    }
+    const rad = (grados) => ((grados - 90) * Math.PI) / 180;
+    const punto = (radio, grados) => [
+      cx + radio * Math.cos(rad(grados)),
+      cy + radio * Math.sin(rad(grados)),
+    ];
+    const puntos = [];
+    for (let i = 0; i <= n; i += 1) {
+      puntos.push(punto(re, inicio + ((fin - inicio) * i) / n));
+    }
+    for (let i = n; i >= 0; i -= 1) {
+      puntos.push(punto(ri, inicio + ((fin - inicio) * i) / n));
+    }
+    return puntos;
+  }
+
+  /**
+   * Fracción del consumo humano del día que ya ocurrió.
+   * `PESOS_HORA` reparte la demanda en 24 tramos; a las 14:30 la casa lleva
+   * consumido ese porcentaje del día, contando también la parte transcurrida
+   * del tramo en curso. Es la base del "Mi casa" en vivo: el plano no cambia,
+   * lo que cambia es cuánto de su día ya pasó.
+   *
+   * @param {number[]} pesos peso de cada hora del día
+   * @param {number} horaConFraccion hora simulada 0..24, con decimales
+   * @returns {number} fracción 0..1 del consumo humano del día
+   */
+  function pesoAcumulado(pesos, horaConFraccion) {
+    const lista = Array.isArray(pesos) ? pesos : [];
+    const hora = Number(horaConFraccion);
+    if (!Number.isFinite(hora) || hora <= 0 || !lista.length) {
+      return 0;
+    }
+    if (hora >= lista.length) {
+      return 1;
+    }
+    let suma = 0;
+    const tramo = Math.floor(hora);
+    for (let i = 0; i < tramo; i += 1) {
+      suma += Number(lista[i]) || 0;
+    }
+    suma += (Number(lista[tramo]) || 0) * (hora - tramo);
+    const total = lista.reduce((s, w) => s + (Number(w) || 0), 0);
+    return total > 0 ? Math.min(1, suma / total) : 0;
+  }
+
+  /**
+   * Litros que lleva consumidos cada fila a una hora del día.
+   * Un aparato humano acumula según el peso de las horas ya transcurridas; uno
+   * de caudal fijo (una fuga) acumula según el reloj, porque gotea seguido. El
+   * reparto es entero con el resto a la mayor fracción, como `repartirCuota`,
+   * para que la suma no pierda litros en el redondeo.
+   *
+   * @param {{litrosDia:number, fijo?:boolean}[]} filas filas del reporte
+   * @param {number[]} pesos peso de cada hora del día
+   * @param {number} horaConFraccion hora simulada 0..24, con decimales
+   * @returns {number[]} litros acumulados, alineados con `filas`
+   */
+  function repartirAcumulado(filas, pesos, horaConFraccion) {
+    const lista = Array.isArray(filas) ? filas : [];
+    if (!lista.length) {
+      return [];
+    }
+    const hora = Math.max(0, Math.min(24, Number(horaConFraccion) || 0));
+    const fraccionHumana = pesoAcumulado(pesos, hora);
+    const fraccionTiempo = hora / 24;
+    const objetivos = lista.map((fila) => {
+      const litros = Math.max(0, Number(fila && fila.litrosDia) || 0);
+      return litros * (fila && fila.fijo ? fraccionTiempo : fraccionHumana);
+    });
+    const salida = objetivos.map((v) => Math.floor(v));
+    let resto =
+      Math.round(objetivos.reduce((s, v) => s + v, 0)) - salida.reduce((s, v) => s + v, 0);
+    const orden = objetivos
+      .map((v, i) => ({ i, fraccion: v - salida[i] }))
+      .sort((a, b) => b.fraccion - a.fraccion);
+    for (let k = 0; resto > 0 && k < orden.length; k += 1) {
+      salida[orden[k].i] += 1;
+      resto -= 1;
+    }
+    return salida;
+  }
+
+  /**
    * Cuota de un tipo de aparato en una habitación concreta.
    * No lee estado global: el perfil y los habitantes llegan por contexto.
    *
@@ -667,6 +811,10 @@ var SmartGotaDominio = (function () {
     flujoDe,
     litrosConFlujo,
     repartirCuota,
+    angulosDona,
+    arcoPuntos,
+    pesoAcumulado,
+    repartirAcumulado,
     baseUso,
     normalizarCasoFuga,
     generarCasoFuga,

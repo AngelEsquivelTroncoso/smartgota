@@ -18,6 +18,8 @@ const {
   litrosConFlujo,
   normalizarPerfil,
   evaluarAhorro,
+  pesoAcumulado,
+  repartirAcumulado,
   UMBRAL_AHORRO,
   FACTOR_AHORRO,
   ENTRADA_MADRUGADA_LMIN,
@@ -29,6 +31,8 @@ const {
   corteDelDia,
   enCorte,
   flujoDiaLps,
+  angulosDona,
+  arcoPuntos,
 } = require('./dominio.js');
 
 const banoPrincipal = { tipo: 'bano', rol: 'principal' };
@@ -418,4 +422,148 @@ test('sin demanda de día no entra agua de día', () => {
   assert.equal(flujoDiaLps(0), 0);
   assert.equal(flujoDiaLps(-10), 0);
   assert.equal(flujoDiaLps(NaN), 0);
+});
+
+/* --- geometría del reporte PDF: la dona del consumo ------------------ */
+
+test('angulosDona reparte 360 grados sin hueco ni traslape', () => {
+  const rebanadas = angulosDona([130, 89, 60, 44, 38, 20]);
+  assert.equal(rebanadas[0].desde, 0);
+
+  let anterior = 0;
+  for (const r of rebanadas) {
+    assert.ok(Math.abs(r.desde - anterior) < 1e-9, 'cada rebanada empieza donde acaba la previa');
+    assert.ok(r.hasta > r.desde, 'toda rebanada con valor ocupa ángulo');
+    anterior = r.hasta;
+  }
+  assert.equal(rebanadas[rebanadas.length - 1].hasta, 360);
+  const suma = rebanadas.reduce((s, r) => s + (r.hasta - r.desde), 0);
+  assert.ok(Math.abs(suma - 360) < 1e-9, 'la dona completa sus 360 grados');
+});
+
+test('angulosDona respeta la proporción de cada valor', () => {
+  const rebanadas = angulosDona([1, 1, 2]);
+  assert.ok(Math.abs(rebanadas[0].hasta - 90) < 1e-9);
+  assert.ok(Math.abs(rebanadas[1].hasta - 180) < 1e-9);
+  assert.equal(rebanadas[2].hasta, 360);
+  assert.ok(Math.abs(rebanadas[2].fraccion - 0.5) < 1e-9);
+});
+
+test('sin valores la dona no dibuja nada', () => {
+  assert.deepEqual(angulosDona([]), []);
+  assert.deepEqual(angulosDona([0, 0]), [
+    { valor: 0, fraccion: 0, desde: 0, hasta: 0 },
+    { valor: 0, fraccion: 0, desde: 0, hasta: 0 },
+  ]);
+});
+
+test('los valores negativos no rompen el reparto', () => {
+  const rebanadas = angulosDona([-5, 10]);
+  assert.equal(rebanadas[0].fraccion, 0);
+  assert.equal(rebanadas[0].desde, rebanadas[0].hasta);
+  assert.equal(rebanadas[1].hasta, 360);
+});
+
+test('un valor cero después de otro no deja una rebanada fantasma', () => {
+  const rebanadas = angulosDona([10, 0, 10]);
+  assert.equal(rebanadas[1].desde, rebanadas[1].hasta);
+  assert.equal(rebanadas[2].hasta, 360);
+});
+
+test('arcoPuntos empieza arriba y avanza en sentido horario', () => {
+  const p = arcoPuntos(0, 0, 1, 2, 0, 90, 2);
+  assert.equal(p.length, 6, 'tres puntos por radio');
+  const cerca = (a, b) => Math.abs(a - b) < 1e-9;
+  assert.ok(cerca(p[0][0], 0) && cerca(p[0][1], -2), 'arriba, radio exterior');
+  assert.ok(cerca(p[2][0], 2) && cerca(p[2][1], 0), 'a 90 grados, a la derecha');
+  assert.ok(cerca(p[3][0], 1) && cerca(p[3][1], 0), 'vuelve por el radio interior');
+  assert.ok(cerca(p[5][0], 0) && cerca(p[5][1], -1), 'cierra arriba por dentro');
+});
+
+test('todos los puntos del arco caen sobre el anillo', () => {
+  for (const [x, y] of arcoPuntos(5, -3, 4, 7, 20, 200, 12)) {
+    const r = Math.hypot(x - 5, y + 3);
+    assert.ok(r > 4 - 1e-9 && r < 7 + 1e-9);
+  }
+});
+
+test('una vuelta completa cierra el anillo', () => {
+  const pasos = 36;
+  const p = arcoPuntos(10, 20, 3, 5, 0, 360, pasos);
+  assert.equal(p.length, 2 * (pasos + 1));
+  assert.ok(Math.abs(p[0][0] - p[pasos][0]) < 1e-9);
+  assert.ok(Math.abs(p[0][1] - p[pasos][1]) < 1e-9);
+});
+
+test('arcoPuntos descarta entradas sin área', () => {
+  assert.deepEqual(arcoPuntos(0, 0, 2, 2, 0, 90, 4), []);
+  assert.deepEqual(arcoPuntos(0, 0, 3, 2, 0, 90, 4), []);
+  assert.deepEqual(arcoPuntos(0, 0, 1, 2, 90, 90, 4), []);
+  assert.deepEqual(arcoPuntos(0, 0, 1, 2, 0, 90, 0), arcoPuntos(0, 0, 1, 2, 0, 90, 1));
+});
+
+/* --- consumo acumulado del día: la foto que ve "Mi casa" en vivo --- */
+
+// Pesos de referencia: los mismos 24 tramos que PESOS_HORA de app.js.
+const PESOS24 = [
+  0.08, 0.08, 0.08, 0.08, 0.08, 0.6, 2.6, 2.6, 2.6, 0.7, 0.7, 0.7, 0.7, 2.1, 2.1, 0.65, 0.65, 0.65,
+  0.65, 1.7, 1.7, 1.7, 0.25, 0.25,
+];
+
+test('el peso acumulado arranca en cero y cierra el día', () => {
+  assert.equal(pesoAcumulado(PESOS24, 0), 0);
+  assert.equal(pesoAcumulado(PESOS24, 24), 1);
+  assert.equal(pesoAcumulado(PESOS24, 30), 1);
+  assert.equal(pesoAcumulado(PESOS24, -2), 0);
+});
+
+test('el peso acumulado crece dentro de la hora en curso', () => {
+  const seis = pesoAcumulado(PESOS24, 6);
+  const media = pesoAcumulado(PESOS24, 6.5);
+  const siete = pesoAcumulado(PESOS24, 7);
+  assert.ok(media > seis && siete > media);
+  const hastaSeis = PESOS24.slice(0, 6).reduce((s, w) => s + w, 0) + 2.6 * 0.5;
+  assert.ok(Math.abs(media - hastaSeis / 24) < 1e-9);
+});
+
+test('sin pesos no hay acumulado', () => {
+  assert.equal(pesoAcumulado([], 12), 0);
+  assert.equal(pesoAcumulado(new Array(24).fill(0), 12), 0);
+  assert.equal(pesoAcumulado(undefined, 12), 0);
+});
+
+test('repartirAcumulado entrega a cada aparato su parte del día', () => {
+  const filas = [{ litrosDia: 300 }, { litrosDia: 100 }];
+  const f = pesoAcumulado(PESOS24, 12);
+  const [a, b] = repartirAcumulado(filas, PESOS24, 12);
+  assert.ok(Math.abs(a - 300 * f) <= 1);
+  assert.ok(Math.abs(b - 100 * f) <= 1);
+  assert.ok(a > b);
+});
+
+test('los aparatos de caudal fijo acumulan por tiempo y no por peso', () => {
+  const [fuga] = repartirAcumulado([{ litrosDia: 200, fijo: true }], PESOS24, 6);
+  assert.equal(fuga, 50);
+});
+
+test('repartirAcumulado suma exacto, sin perder litros en el redondeo', () => {
+  const filas = [
+    { litrosDia: 187.4 },
+    { litrosDia: 66.6 },
+    { litrosDia: 42.3 },
+    { litrosDia: 120, fijo: true },
+  ];
+  const salida = repartirAcumulado(filas, PESOS24, 13.25);
+  const f = pesoAcumulado(PESOS24, 13.25);
+  const esperado = Math.round(187.4 * f + 66.6 * f + 42.3 * f + 120 * (13.25 / 24));
+  assert.equal(
+    salida.reduce((s, v) => s + v, 0),
+    esperado
+  );
+});
+
+test('la hora inválida y una lista vacía no rompen el reparto', () => {
+  assert.deepEqual(repartirAcumulado([], PESOS24, 12), []);
+  assert.deepEqual(repartirAcumulado([{ litrosDia: 100 }], PESOS24, NaN), [0]);
+  assert.deepEqual(repartirAcumulado([{ litrosDia: 0 }], PESOS24, 12), [0]);
 });
