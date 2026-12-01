@@ -1,0 +1,9 @@
+# Finales de línea: LF en el repositorio y en el checkout, en cualquier sistema.
+# Sin esto, Git para Windows convierte a CRLF al clonar y los diffs entre
+# sistemas muestran líneas completas cambiadas sin que nadie las toque.
+* text=auto eol=lf
+
+# Archivos que no son texto: Git no debe convertirlos ni intentar diferenciarlos.
+*.png binary
+*.pdf binary
+*.zip binary
